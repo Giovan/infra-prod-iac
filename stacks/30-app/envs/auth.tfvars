@@ -31,12 +31,12 @@ container_health_check = { runtime = "node" } # probed by ECS inside the task; s
 
 listener_rule_priority = 100
 
-host_headers = ["auth-qa.urbani.io"]
+host_headers = ["auth-prod.urbani.io"]
 
 # --- Sizing ----------------------------------------------------------------
 #
 # One task, on Fargate Spot at roughly 70% off on-demand. What a reclaim costs
-# QA is a minute or two of 503 for this app while ECS places a replacement;
+# Prod is a minute or two of 503 for this app while ECS places a replacement;
 # set fargate_on_demand_base = 1 to pin the task to on-demand for a test run
 # that must not be interrupted.
 
@@ -48,38 +48,40 @@ task_memory   = 1024
 
 fargate_on_demand_base = 0
 
-cpu_architecture = "ARM64" # urbaniqa/auth:latest is a multi-arch image (amd64 + arm64); Graviton runs the arm64 half
+cpu_architecture = "ARM64" # urbaniprod/auth:latest is a multi-arch image (amd64 + arm64); Graviton runs the arm64 half
 
 # --- What it may reach -----------------------------------------------------
 #
 # Every line here is a security group rule and a credential grant. An app that
 # names nothing reaches nothing, which is the right starting point.
 
-database_access     = ["primary"]
-enable_cache_access = true # Redis comes from qa/UrbaniApp/Redis; the platform Valkey needs IAM auth this app does not speak
+# database_access requires the workload to expose standalone RDS instances.
+# Aurora is used instead; the app connects via Secrets Manager (PGHOST etc.).
+database_access     = []
+enable_cache_access = false # platform cache not deployed; Redis comes from Secrets Manager
 enable_kafka_access = false
 
 # --- Secrets -----------------------------------------------------------------
 #
 # This app loads its configuration on boot by calling GetSecretValue itself,
 # so the grant has to be on the task role rather than injected at start. The
-# prefix covers every qa/UrbaniApp/* group and any group added later, with no
-# apply here. The qa/UrbaniApp/* groups are deliberately NOT reachable: they
+# prefix covers every prod/UrbaniApp/* group and any group added later, with no
+# apply here. The prod/UrbaniApp/* groups are deliberately NOT reachable: they
 # hold production endpoints and credentials.
 #
-# qa/UrbaniApp/DB points at the QA RDS instance with a dedicated auth_app role
+# prod/UrbaniApp/DB points at the prod RDS instance with a dedicated auth_app role
 # whose password does not rotate, on database urbani_app_database.
 
-readable_secret_prefixes = ["qa/UrbaniApp/"]
+readable_secret_prefixes = ["prod/UrbaniApp/"]
 
-# --- Configuration, from the qa/UrbaniApp/* secret groups --------------------
+# --- Configuration, from the prod/UrbaniApp/* secret groups --------------------
 #
 # Every value below is injected by the EXECUTION role before the process
 # starts, pulled out of a grouped secret by JSON key. That is deliberate: a
 # missing or renamed key fails the deployment instead of the first request,
 # and nothing in the running container needs permission to read a secret.
 #
-# Generated from the ten qa/UrbaniApp/* groups. When a group gains a key, add
+# Generated from the ten prod/UrbaniApp/* groups. When a group gains a key, add
 # the line here too; when a whole group is added, add it to
 # extra_readable_secret_arns as well.
 
@@ -95,8 +97,8 @@ container_secrets = {
   # Follower
   FOLLOWER_DB_HOST     = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/FollowerDB-x8VjRo:FOLLOWER_DB_HOST::"
   FOLLOWER_DB_DATABASE = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/FollowerDB-x8VjRo:FOLLOWER_DB_DATABASE::"
-  FOLLOWER_DB_USER     = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/FollowerDB-x8VjRo:PGUSER::"
-  FOLLOWER_DB_PASSWORD = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/FollowerDB-x8VjRo:PGPASSWORD::"
+  FOLLOWER_DB_USER     = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/FollowerDB-x8VjRo:FOLLOWER_DB_USER::"
+  FOLLOWER_DB_PASSWORD = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/FollowerDB-x8VjRo:FOLLOWER_DB_PASSWORD::"
   FOLLOWER_DB_PORT     = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/FollowerDB-x8VjRo:FOLLOWER_DB_PORT::"
 
   # StaticDB
@@ -107,7 +109,7 @@ container_secrets = {
   STATIC_DB_USER     = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/DBStatic-5HJKek:STATIC_DB_USER::"
 
   # Redis
-  # Redis: removed. The external redis.io secret (qa/UrbaniApp/Redis) was a
+  # Redis: removed. The external redis.io secret (prod/UrbaniApp/Redis) was a
   # temporary cross-account fix and has been deleted. This app does not use a
   # cache here; if one is needed, move to the in-VPC Valkey via
   # enable_cache_access = true (requires the app image to speak ElastiCache IAM
@@ -139,7 +141,6 @@ container_secrets = {
   SESSION_COUNT             = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:SESSION_COUNT::"
   TICKETDISCOUNT            = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:TICKETDISCOUNT::"
   TRAOFFLINE                = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:TRAOFFLINE::"
-  LOG_LEVEL                 = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:LOG_LEVEL::"
   LEDGER_ORIGIN             = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:LEDGER_ORIGIN::"
   
   # SENTRY_DSN                = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:SENTRY_DSN::"
@@ -171,59 +172,69 @@ container_secrets = {
   SPAM_QTY           = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Twilio-DADgk5:SPAM_QTY::"
 
   # Firebase
-  FIREBASE_KEYS            = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Firebase-FbdLwW:FIREBASE_KEYS::"
-  FIREBASE_SERVICE_ACCOUNT = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Firebase-FbdLwW:FIREBASE_SERVICE_ACCOUNT::"
+  FIREBASE_KEYS            = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Firebase-FbdLwW:FIREBASE_KEYS::"
+  FIREBASE_SERVICE_ACCOUNT = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Firebase-FbdLwW:FIREBASE_SERVICE_ACCOUNT::"
 
   # Payments
-  CONEKTA_KEY        = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Payments-NgYhP6:CONEKTA_KEY::"
-  MERCHANTID         = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Payments-NgYhP6:MERCHANTID::"
-  OPENPAY_PRODUCTION = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Payments-NgYhP6:OPENPAY_PRODUCTION::"
-  PASSWORD_ECART     = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Payments-NgYhP6:PASSWORD_ECART::"
-  PRIVATE_KEY        = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Payments-NgYhP6:PRIVATE_KEY::"
-  URL_ECART          = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Payments-NgYhP6:URL_ECART::"
-  USER_ECART         = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Payments-NgYhP6:USER_ECART::"
+  CONEKTA_KEY        = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Payments-NgYhP6:CONEKTA_KEY::"
+  MERCHANTID         = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Payments-NgYhP6:MERCHANTID::"
+  OPENPAY_PRODUCTION = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Payments-NgYhP6:OPENPAY_PRODUCTION::"
+  PASSWORD_ECART     = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Payments-NgYhP6:PASSWORD_ECART::"
+  PRIVATE_KEY        = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Payments-NgYhP6:PRIVATE_KEY::"
+  URL_ECART          = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Payments-NgYhP6:URL_ECART::"
+  USER_ECART         = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Payments-NgYhP6:USER_ECART::"
 
   # Crypto
-  AES_IV  = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Crypto-vnSAlP:AES_IV::"
-  AES_KEY = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Crypto-vnSAlP:AES_KEY::"
+  AES_IV  = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Crypto-vnSAlP:AES_IV::"
+  AES_KEY = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Crypto-vnSAlP:AES_KEY::"
 
   # Integrations
-  AMQP_URL               = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Integrations-I5VOtC:AMQP_URL::"
-  CASH_PAYMENTS_DELRIO   = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Integrations-I5VOtC:CASH_PAYMENTS_DELRIO::"
-  CASH_PAYMENTS_OXXO_CMP = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Integrations-I5VOtC:CASH_PAYMENTS_OXXO_CMP::"
-  CASH_PAYMENTS_RPM      = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Integrations-I5VOtC:CASH_PAYMENTS_RPM::"
-  CASH_PAYMENTS_SEVEN    = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Integrations-I5VOtC:CASH_PAYMENTS_SEVEN::"
-  CASH_PAYMENTS_SIX_CMP  = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Integrations-I5VOtC:CASH_PAYMENTS_SIX_CMP::"
-  INCT_TC                = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Integrations-I5VOtC:INCT_TC::"
-  LABS_PASSWORD          = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Integrations-I5VOtC:LABS_PASSWORD::"
-  LABS_URL               = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Integrations-I5VOtC:LABS_URL::"
-  LABS_USER              = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Integrations-I5VOtC:LABS_USER::"
-  SMS_PROVIDER           = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Integrations-I5VOtC:SMS_PROVIDER::"
-  URL_APP_DEV            = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Integrations-I5VOtC:URL_APP_DEV::"
-  URL_WEBHOOK_EC         = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Integrations-I5VOtC:URL_WEBHOOK_EC::"
-  WHATSAPP_PHONE         = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Integrations-I5VOtC:WHATSAPP_PHONE::"
+  AMQP_URL               = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Integrations-I5VOtC:AMQP_URL::"
+  CASH_PAYMENTS_DELRIO   = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Integrations-I5VOtC:CASH_PAYMENTS_DELRIO::"
+  CASH_PAYMENTS_OXXO_CMP = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Integrations-I5VOtC:CASH_PAYMENTS_OXXO_CMP::"
+  CASH_PAYMENTS_RPM      = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Integrations-I5VOtC:CASH_PAYMENTS_RPM::"
+  CASH_PAYMENTS_SEVEN    = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Integrations-I5VOtC:CASH_PAYMENTS_SEVEN::"
+  CASH_PAYMENTS_SIX_CMP  = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Integrations-I5VOtC:CASH_PAYMENTS_SIX_CMP::"
+  INCT_TC                = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Integrations-I5VOtC:INCT_TC::"
+  LABS_PASSWORD          = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Integrations-I5VOtC:LABS_PASSWORD::"
+  LABS_URL               = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Integrations-I5VOtC:LABS_URL::"
+  LABS_USER              = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Integrations-I5VOtC:LABS_USER::"
+  SMS_PROVIDER           = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Integrations-I5VOtC:SMS_PROVIDER::"
+  URL_APP_DEV            = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Integrations-I5VOtC:URL_APP_DEV::"
+  URL_WEBHOOK_EC         = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Integrations-I5VOtC:URL_WEBHOOK_EC::"
+  WHATSAPP_PHONE         = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Integrations-I5VOtC:WHATSAPP_PHONE::"
 
   # Flags
-  CAMP_RA        = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Flags-BUAFHQ:CAMP_RA::"
-  CAMP_RM        = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Flags-BUAFHQ:CAMP_RM::"
-  CF_EMAIL       = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Flags-BUAFHQ:CF_EMAIL::"
-  CF_KEY         = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Flags-BUAFHQ:CF_KEY::"
-  CH_STATUS_PROV = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Flags-BUAFHQ:CH_STATUS_PROV::"
-  TICKETDISCOUNT = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Flags-BUAFHQ:TICKETDISCOUNT::"
-  TRAOFFLINE     = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Flags-BUAFHQ:TRAOFFLINE::"
+  CAMP_RA        = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Flags-BUAFHQ:CAMP_RA::"
+  CAMP_RM        = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Flags-BUAFHQ:CAMP_RM::"
+  CF_EMAIL       = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Flags-BUAFHQ:CF_EMAIL::"
+  CF_KEY         = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Flags-BUAFHQ:CF_KEY::"
+  CH_STATUS_PROV = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Flags-BUAFHQ:CH_STATUS_PROV::"
+  TICKETDISCOUNT = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Flags-BUAFHQ:TICKETDISCOUNT::"
+  TRAOFFLINE     = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Flags-BUAFHQ:TRAOFFLINE::"
+
+  GUARDSQUARE_NPM_TOKEN           = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Guardsquare-CpdWCM:GUARDSQUARE_NPM_TOKEN::"
+
+  GUARDSQUARE_PUBLIC_KEY_ANDROID  = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Guardsquare-CpdWCM:GUARDSQUARE_PUBLIC_KEY_ANDROID::"
+  GUARDSQUARE_PRIVATE_KEY_ANDROID = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Guardsquare-CpdWCM:GUARDSQUARE_PRIVATE_KEY_ANDROID::"  
+
+  GUARDSQUARE_PUBLIC_KEY_IOS       = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Guardsquare-ios-JmyGl8:GUARDSQUARE_PUBLIC_KEY_IOS::"
+  GUARDSQUARE_PRIVATE_KEY_IOS      = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Guardsquare-ios-JmyGl8:GUARDSQUARE_PRIVATE_KEY_IOS::"
 }
 
 # The execution role may resolve exactly these ten secrets and nothing else.
 extra_readable_secret_arns = [
-  "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/DB-mE6JZS",
-  "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/StaticDB-zrMMDc",
-  "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Misc-q6ETma",
-  "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Twilio-yh58R1",
-  "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Firebase-FbdLwW",
-  "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Payments-NgYhP6",
-  "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Crypto-vnSAlP",
-  "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Integrations-I5VOtC",
-  "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Flags-BUAFHQ",
+  "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/DB-mE6JZS",
+  "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/StaticDB-zrMMDc",
+  "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Misc-q6ETma",
+  "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Twilio-yh58R1",
+  "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Firebase-FbdLwW",
+  "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Payments-NgYhP6",
+  "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Crypto-vnSAlP",
+  "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Integrations-I5VOtC",
+  "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Flags-BUAFHQ",
+  "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Guardsquare-CpdWCM",
+  "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Guardsquare-ios-JmyGl8"
 ]
 
 # --- Hardening -------------------------------------------------------------
@@ -249,7 +260,7 @@ drop_linux_capabilities  = ["ALL"]
 # no access key anywhere, which is also the only option: the workload SCP
 # denies creating one. `make app-output APP=auth` prints the workflow.
 #
-# Create a GitHub environment called "qa" in the repository and give it
+# Create a GitHub environment called "prod" in the repository and give it
 # required reviewers; that is the manual gate. The role trusts only jobs that
 # run inside it.
 #
@@ -270,10 +281,9 @@ drop_linux_capabilities  = ["ALL"]
 # same form the platform's own service receives them. These are the extras.
 
 container_environment = {
-  REDIS_IAM_AUTH       = "true"
-  REDIS_IAM_CACHE_NAME = "urbaniqa-qa-valkey"
-  SECRET_TWILIO_NAME   = "qa/UrbaniApp/Twilio"
-  REDIS_HOST           = "master.urbaniqa-qa-valkey.eaw2ez.use1.cache.amazonaws.com"
+  # REDIS_HOST supplied by container_secrets from prod/urbaniApp/Misc.
+  # REDIS_IAM_AUTH and REDIS_IAM_CACHE_NAME removed: no platform Valkey in prod.
+  SECRET_TWILIO_NAME   = "prod/urbaniApp/Twilio"
 
   # Sender for SES. Stays on urbani.io: it is the only domain verified here,
   # and sender identity needs a verified domain (DKIM in DNS). We have no DNS
@@ -284,15 +294,15 @@ container_environment = {
   AWS_SES_FROM_EMAIL = "no-reply@urbani.io"
 
   # Inside the VPC through Service Connect. The public
-  # https://recharges-qa.urbani.io, still in qa/UrbaniApp/Integrations, went
+  # https://recharges-prod.urbani.io, still in prod/UrbaniApp/Integrations, went
   # out through the NAT gateway and Cloudflare refused it with a 403.
   URBANI_RECARGAS_BASE_URL = "http://recharges"
 }
 
 # Lets the task role send through the SES identity. The ARN is the send_policy_arn
-# output of stacks/25-ses (deterministic name: urbaniqa-qa-ses-send).
+# output of stacks/25-ses (deterministic name: urbaniprod-prod-ses-send).
 extra_task_policy_arns = {
-  ses = "arn:aws:iam::701179923456:policy/urbaniqa-qa-ses-send"
+  ses = "arn:aws:iam::701179923456:policy/urbaniprod-prod-ses-send"
 }
 
 tags = {

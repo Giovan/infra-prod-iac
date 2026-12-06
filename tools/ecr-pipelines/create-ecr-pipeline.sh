@@ -126,7 +126,7 @@ build_secret_id=""
 case "${app}" in
   auth)
     # auth's Dockerfile mounts GUARDSQUARE_NPM_TOKEN for a private npm package.
-    build_secret_arn="arn:aws:secretsmanager:${REGION}:${ACCOUNT_ID}:secret:prod/ci/guardsquare-npm-token-0XeWVN"
+    build_secret_arn="arn:aws:secretsmanager:${REGION}:${ACCOUNT_ID}:secret:prod/ci/guardsquare-npm-token-0XeWVN-QDIn5W"
     build_secret_key="GUARDSQUARE_NPM_TOKEN"
     build_secret_id="GUARDSQUARE_NPM_TOKEN"
     ;;

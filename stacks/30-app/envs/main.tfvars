@@ -126,8 +126,8 @@ container_secrets = {
   # Follower
   FOLLOWER_DB_HOST     = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/FollowerDB-x8VjRo:FOLLOWER_DB_HOST::"
   FOLLOWER_DB_DATABASE = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/FollowerDB-x8VjRo:FOLLOWER_DB_DATABASE::"
-  FOLLOWER_DB_USER     = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/FollowerDB-x8VjRo:PGUSER::"
-  FOLLOWER_DB_PASSWORD = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/FollowerDB-x8VjRo:PGPASSWORD::"
+  FOLLOWER_DB_USER     = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/FollowerDB-x8VjRo:FOLLOWER_DB_USER::"
+  FOLLOWER_DB_PASSWORD = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/FollowerDB-x8VjRo:FOLLOWER_DB_PASSWORD::"
   FOLLOWER_DB_PORT     = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/FollowerDB-x8VjRo:FOLLOWER_DB_PORT::"
 
   # StaticDB
@@ -171,8 +171,6 @@ container_secrets = {
   SESSION_COUNT             = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:SESSION_COUNT::"
   TICKETDISCOUNT            = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:TICKETDISCOUNT::"
   TRAOFFLINE                = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:TRAOFFLINE::"
-  LOG_LEVEL                 = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:LOG_LEVEL::"
-  LEDGER_ORIGIN             = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:LEDGER_ORIGIN::"
   
   # SENTRY_DSN                = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:SENTRY_DSN::"
   # SENTRY_TRACES_SAMPLE_RATE = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:SENTRY_TRACES_SAMPLE_RATE::"
@@ -254,6 +252,7 @@ container_secrets = {
   WALLET_REWARD_RECONCILIATION_ENABLED = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Wallet-UDrVOh:WALLET_REWARD_RECONCILIATION_ENABLED::"
   WALLET_SERVICE_KEY                   = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Wallet-UDrVOh:WALLET_SERVICE_KEY::"
   X-Internal-Auth-Urbani               = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Wallet-UDrVOh:X-Internal-Auth-Urbani::"
+  LEDGER_ORIGIN                        = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Wallet-UDrVOh:LEDGER_ORIGIN::"
 
   # spei-amounts
   AMOUNT_MIN = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/spei-amounts-EtKvPN:amountMin::"
@@ -265,16 +264,13 @@ container_secrets = {
   FACIAL_API_KEY = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniAppMain/FacialConfig-hSK2xD:FACIAL_API_KEY::"
   FACIAL_API_URL = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniAppMain/FacialConfig-hSK2xD:FACIAL_API_URL::"
 
-  GUARDSQUARE_PUBLIC_KEY_ANDROID  = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Guardsquare-CpdWCM:GUARDSQUARE_PUBLIC_KEY::"
-  GUARDSQUARE_PRIVATE_KEY_ANDROID = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Guardsquare-CpdWCM:GUARDSQUARE_PRIVATE_KEY::"
-  GUARDSQUARE_PRIVATE_KEY_IOS     = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Guardsquare-CpdWCM:GUARDSQUARE_PUBLIC_KEY::"
-  GUARDSQUARE_PUBLIC_KEY_IOS      = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Guardsquare-CpdWCM:GUARDSQUARE_PRIVATE_KEY::"
   GUARDSQUARE_NPM_TOKEN           = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Guardsquare-CpdWCM:GUARDSQUARE_NPM_TOKEN::"
 
-  GUARDSQUARE_PUBLIC_KEY          = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Guardsquare-android-d1wnib:GUARDSQUARE_PUBLIC_KEY::"
+  GUARDSQUARE_PUBLIC_KEY_ANDROID  = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Guardsquare-CpdWCM:GUARDSQUARE_PUBLIC_KEY_ANDROID::"
+  GUARDSQUARE_PRIVATE_KEY_ANDROID = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Guardsquare-CpdWCM:GUARDSQUARE_PRIVATE_KEY_ANDROID::"  
 
-  GUARDSQUARE_PUBLIC_KEY_IOS       = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Guardsquare-ios-JmyGl8:GUARDSQUARE_PUBLIC_KEY::"
-  GUARDSQUARE_PRIVATE_KEY_IOS      = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Guardsquare-ios-JmyGl8:GUARDSQUARE_PRIVATE_KEY::"
+  GUARDSQUARE_PUBLIC_KEY_IOS       = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Guardsquare-ios-JmyGl8:GUARDSQUARE_PUBLIC_KEY_IOS::"
+  GUARDSQUARE_PRIVATE_KEY_IOS      = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Guardsquare-ios-JmyGl8:GUARDSQUARE_PRIVATE_KEY_IOS::"
 }
 
 # The execution role may resolve exactly these ten secrets and nothing else.
