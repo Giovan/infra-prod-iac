@@ -11,12 +11,12 @@ app = "auth"
 
 # --- The image. This is the part that changes ------------------------------
 
-container_image = "701179923456.dkr.ecr.us-east-2.amazonaws.com/urbaniqa/auth:latest"
+container_image = "562974826616.dkr.ecr.us-east-2.amazonaws.com/urbani-prod/auth:latest"
 
 # Scopes the execution role to this repository instead of granting pull on
 # every repository in the account. Leave empty only for a public image.
 ecr_repository_arns = [
-  "arn:aws:ecr:us-east-2:701179923456:repository/urbaniqa/auth",
+  "arn:aws:ecr:us-east-2:562974826616:repository/urbani-prod/auth",
 ]
 
 container_port         = 8080
@@ -85,26 +85,26 @@ readable_secret_prefixes = ["qa/UrbaniApp/"]
 
 container_secrets = {
   # DB
-  PGDATABASE = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/DB-mE6JZS:PGDATABASE::"
-  PGHOST     = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/DB-mE6JZS:PGHOST::"
-  PGPASSWORD = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/DB-mE6JZS:PGPASSWORD::"
-  PGPORT     = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/DB-mE6JZS:PGPORT::"
-  PGRDHOST   = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/DB-mE6JZS:PGRDHOST::"
-  PGUSER     = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/DB-mE6JZS:PGUSER::"
+  PGDATABASE = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/DB-xxUFtk:PGDATABASE::"
+  PGHOST     = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/DB-xxUFtk:PGHOST::"
+  PGPASSWORD = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/DB-xxUFtk:PGPASSWORD::"
+  PGPORT     = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/DB-xxUFtk:PGPORT::"
+  PGRDHOST   = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/DB-xxUFtk:PGRDHOST::"
+  PGUSER     = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/DB-xxUFtk:PGUSER::"
 
   # Follower
-  FOLLOWER_DB_HOST     = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/DB-mE6JZS:FOLLOWER_DB_HOST::"
-  FOLLOWER_DB_DATABASE = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/DB-mE6JZS:FOLLOWER_DB_DATABASE::"
-  FOLLOWER_DB_USER     = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/DB-mE6JZS:PGUSER::"
-  FOLLOWER_DB_PASSWORD = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/DB-mE6JZS:PGPASSWORD::"
-  FOLLOWER_DB_PORT     = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/DB-mE6JZS:FOLLOWER_DB_PORT::"
+  FOLLOWER_DB_HOST     = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/FollowerDB-x8VjRo:FOLLOWER_DB_HOST::"
+  FOLLOWER_DB_DATABASE = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/FollowerDB-x8VjRo:FOLLOWER_DB_DATABASE::"
+  FOLLOWER_DB_USER     = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/FollowerDB-x8VjRo:PGUSER::"
+  FOLLOWER_DB_PASSWORD = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/FollowerDB-x8VjRo:PGPASSWORD::"
+  FOLLOWER_DB_PORT     = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/FollowerDB-x8VjRo:FOLLOWER_DB_PORT::"
 
   # StaticDB
-  STATIC_DB_DATABASE = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/StaticDB-zrMMDc:STATIC_DB_DATABASE::"
-  STATIC_DB_HOST     = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/StaticDB-zrMMDc:STATIC_DB_HOST::"
-  STATIC_DB_PASSWORD = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/StaticDB-zrMMDc:STATIC_DB_PASSWORD::"
-  STATIC_DB_PORT     = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/StaticDB-zrMMDc:STATIC_DB_PORT::"
-  STATIC_DB_USER     = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/StaticDB-zrMMDc:STATIC_DB_USER::"
+  STATIC_DB_DATABASE = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/DBStatic-5HJKek:STATIC_DB_DATABASE::"
+  STATIC_DB_HOST     = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/DBStatic-5HJKek:STATIC_DB_HOST::"
+  STATIC_DB_PASSWORD = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/DBStatic-5HJKek:STATIC_DB_PASSWORD::"
+  STATIC_DB_PORT     = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/DBStatic-5HJKek:STATIC_DB_PORT::"
+  STATIC_DB_USER     = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/DBStatic-5HJKek:STATIC_DB_USER::"
 
   # Redis
   # Redis: removed. The external redis.io secret (qa/UrbaniApp/Redis) was a
@@ -113,30 +113,62 @@ container_secrets = {
   # enable_cache_access = true (requires the app image to speak ElastiCache IAM
   # auth), as main does.
 
-  # Misc
-  AUTH_EXPIRES              = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Misc-q6ETma:AUTH_EXPIRES::"
-  AUTH_SECRET               = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Misc-q6ETma:AUTH_SECRET::"
-  LOG_LEVEL                 = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Misc-q6ETma:LOG_LEVEL::"
-  NODE_ENV                  = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Misc-q6ETma:NODE_ENV::"
-  PORT                      = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Misc-q6ETma:PORT::"
-  SENTRY_DSN                = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Misc-q6ETma:SENTRY_DSN::"
-  SENTRY_TRACES_SAMPLE_RATE = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Misc-q6ETma:SENTRY_TRACES_SAMPLE_RATE::"
-  TZ                        = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Misc-q6ETma:TZ::"
-  SENDGRID_API_KEY          = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Misc-q6ETma:SENDGRID_API_KEY::"
-  SENDGRID_FROM_EMAIL       = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Misc-q6ETma:SENDGRID_FROM_EMAIL::"
+# Misc
+
+  DEBUG                     = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:DEBUG::"
+  TZ                        = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:TZ::"
+  URBICOINS_MAX             = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:URBICOINS_MAX::"
+  URL_FB                    = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:URL_FB::"
+  WHATSAPP_ATTEMPS          = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:WHATSAPP_ATTEMPS::"
+  WHATSAPP_PHONE            = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:WHATSAPP_PHONE::"
+  COUNT_REPORT              = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:COUNT_REPORT::"
+  DAYSGPS                   = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:DAYSGPS::"
+  DEVICE_STATUS             = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:DEVICE_STATUS::"
+  FINISH_PROMO              = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:FINISH_PROMO::"
+  INEGI_BALANCE             = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:INEGI_BALANCE::"
+  INEGI_LIMIT_BALANCE       = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:INEGI_LIMIT_BALANCE::"
+  INTEGRITY_QR_REQUIRE_UNEXPIRED = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:INTEGRITY_QR_REQUIRE_UNEXPIRED::"
+  LIMIT_TW                  = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:LIMIT_TW::"
+  MAX_BALANCE               = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:MAX_BALANCE::"
+  NODE_ENV                  = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:NODE_ENV::"
+  PIN_ATTEMPTS              = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:PIN_ATTEMPTS::"
+  PROCESS_ACCESS            = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:PROCESS_ACCESS::"
+  PROJECT_TIMEOUT           = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:PROJECT_TIMEOUT::"
+  REDIS_HOST                = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:REDIS_HOST::"
+  SECRET_WALLET_NAME        = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:SECRET_WALLET_NAME::"
+  SESSION_COUNT             = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:SESSION_COUNT::"
+  TICKETDISCOUNT            = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:TICKETDISCOUNT::"
+  TRAOFFLINE                = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:TRAOFFLINE::"
+  LOG_LEVEL                 = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:LOG_LEVEL::"
+  LEDGER_ORIGIN             = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:LEDGER_ORIGIN::"
+  
+  # SENTRY_DSN                = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:SENTRY_DSN::"
+  # SENTRY_TRACES_SAMPLE_RATE = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:SENTRY_TRACES_SAMPLE_RATE::"
+  
+  # Config - prod/FinanceTransaction/Config
+
+  # API_KEY             = "/UrbaniAppFinancial/Security-:API_KEY::"
+  # CRYPTO_KEY          = "/UrbaniAppFinancial/Security-:CRYPTO_KEY::"
+
+  # FINANCE_TRANSACTION_API_KEY     = "/Financial/Transaction-:API_KEY::"
+  # FINANCE_TRANSACTION_CRYPTO_KEY  = "/Financial/Transaction-:CRYPTO_KEY::"
+  # FINANCE_TRANSACTION_BASE_URL    = "/FinanceTransaction/Config-:FINANCE_TRANSACTION_BASE_URL::"
 
   # Twilio
-  TWILIO_ACCOUNT_SID = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Twilio-yh58R1:TWILIO_ACCOUNT_SID::"
-  TWILIO_AUTH_TOKEN  = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Twilio-yh58R1:TWILIO_AUTH_TOKEN::"
-  TWILIO_PHONE       = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Twilio-yh58R1:TWILIO_PHONE::"
-  TWILIO_PHONE1      = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Twilio-yh58R1:TWILIO_PHONE1::"
-  TWILIO_PHONE2      = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Twilio-yh58R1:TWILIO_PHONE2::"
-  TWILIO_PHONE3      = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Twilio-yh58R1:TWILIO_PHONE3::"
-
-  # Labs
-  LABS_PASSWORD = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Twilio-yh58R1:LABS_PASSWORD::"
-  LABS_URL      = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Twilio-yh58R1:LABS_URL::"
-  LABS_USER     = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Twilio-yh58R1:LABS_USER::"
+  TWILIO_ACCOUNT_SID = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Twilio-DADgk5:TWILIO_ACCOUNT_SID::"
+  TWILIO_AUTH_TOKEN  = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Twilio-DADgk5:TWILIO_AUTH_TOKEN::"
+  TWILIO_PHONE       = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Twilio-DADgk5:TWILIO_PHONE::"
+  TWILIO_PHONE1      = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Twilio-DADgk5:TWILIO_PHONE1::"
+  TWILIO_PHONE2      = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Twilio-DADgk5:TWILIO_PHONE2::"
+  TWILIO_PHONE3      = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Twilio-DADgk5:TWILIO_PHONE3::"
+  TWILIO_PHONE4      = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Twilio-DADgk5:TWILIO_PHONE4::"
+  TWILIO_PHONE5      = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Twilio-DADgk5:TWILIO_PHONE5::"
+  TWILIO_PHONE6      = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Twilio-DADgk5:TWILIO_PHONE6::"
+  TWILIO_PHONE7      = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Twilio-DADgk5:TWILIO_PHONE7::"
+  TWILIO_PHONE8      = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Twilio-DADgk5:TWILIO_PHONE8::"
+  SMS_ATTEMPS        = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Twilio-DADgk5:SMS_ATTEMPS::"
+  SMS_PROVIDER       = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Twilio-DADgk5:SMS_PROVIDER::"
+  SPAM_QTY           = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Twilio-DADgk5:SPAM_QTY::"
 
   # Firebase
   FIREBASE_KEYS            = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Firebase-FbdLwW:FIREBASE_KEYS::"

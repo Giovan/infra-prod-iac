@@ -58,7 +58,11 @@ cpu_architecture = "ARM64" # the image pipelines build amd64 + arm64 under one t
 # database_access / enable_cache_access / enable_kafka_access only once this
 # app is known to need them.
 
-database_access = ["primary"]
+# database_access requires the workload stack to have the database configured.
+# The Aurora cluster exists (urbaniprod-prod-aurora) but stacks/20-workload
+# needs enable_databases / database config before the app can reference it.
+# database_access = ["primary"]
+database_access = []
 
 # false, and it has to be. The platform Valkey requires ElastiCache IAM auth:
 # the password is a SigV4 token that expires every 15 minutes and must be
@@ -70,7 +74,7 @@ database_access = ["primary"]
 # Different name, so the app never saw it and dialled its own loopback —
 # "connect ECONNREFUSED 127.0.0.1:6379", ten times with backoff.
 
-enable_cache_access = true
+enable_cache_access = false
 enable_kafka_access = false
 
 # --- Hardening -------------------------------------------------------------
@@ -323,8 +327,6 @@ readable_secret_prefixes = ["prod/UrbaniApp/", "prod/Financial/"]
 
 container_environment = {
   SECRET_TWILIO_NAME = "prod/UrbaniApp/Twilio"
-  SECRET_WALLET_NAME = "prod/UrbaniApp/Wallet"
-  REDIS_HOST         = "master.urbaniqa-qa-valkey.eaw2ez.use1.cache.amazonaws.com"
 
   # Inside the VPC through Service Connect. The public
   # https://recharges-prod.urbani.io, still in prod/UrbaniApp/Integrations, went
