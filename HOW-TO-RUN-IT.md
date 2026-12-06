@@ -25,6 +25,7 @@ AWS_PROFILE=urbani-prod
 make workload-plan  ENV=prod
 make workload-apply ENV=prod       # platform; requests the certificate, prints cloudflare_records
 
+AWS_PROFILE=urbani-prod make app-plan APP=main
 make app-apply      APP=auth     # per app
 
 # then from the management account: stacks/40-organization-guardrails

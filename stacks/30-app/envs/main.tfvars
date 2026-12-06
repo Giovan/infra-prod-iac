@@ -112,7 +112,7 @@ drop_linux_capabilities  = ["ALL"]
 
 container_secrets = {
   # DB
-  PGDATABASE = " arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/DB-xxUFtk:PGDATABASE::"
+  PGDATABASE = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/DB-xxUFtk:PGDATABASE::"
   PGHOST     = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/DB-xxUFtk:PGHOST::"
   PGPASSWORD = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/DB-xxUFtk:PGPASSWORD::"
   PGPORT     = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/DB-xxUFtk:PGPORT::"
@@ -198,9 +198,10 @@ container_secrets = {
   SMS_PROVIDER       = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Twilio-DADgk5:SMS_PROVIDER::"
   SPAM_QTY           = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Twilio-DADgk5:SPAM_QTY::"
 
-  # Firebase
-  FIREBASE_KEYS            = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Firebase-FbdLwW:FIREBASE_KEYS::"
-  FIREBASE_SERVICE_ACCOUNT = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Firebase-FbdLwW:FIREBASE_SERVICE_ACCOUNT::"
+  # Firebase: create prod/UrbaniApp/Firebase in account 562974826616, then
+  # uncomment with the correct ARN.
+  # FIREBASE_KEYS            = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Firebase-XXXXXX:FIREBASE_KEYS::"
+  # FIREBASE_SERVICE_ACCOUNT = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Firebase-XXXXXX:FIREBASE_SERVICE_ACCOUNT::"
 
   # Payments
   # CONEKTA_KEY        = "/UrbaniApp/Payments-NgYhP6:CONEKTA_KEY::"
@@ -231,16 +232,17 @@ container_secrets = {
   CASH_PAYMENTS_SIX_CMP  = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Cash-5fiOd1:CASH_PAYMENTS_SIX_CMP::"
   CASH_BASE_URL          = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Cash-5fiOd1:CASH_BASE_URL::"
   
-  # INCT_TC                = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Integrations-I5VOtC:INCT_TC::"
-  # URL_WEBHOOK_EC         = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Integrations-I5VOtC:URL_WEBHOOK_EC::"  
+  # Integrations: create prod/UrbaniApp/Integrations in 562974826616 if needed.
+  # INCT_TC                = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Integrations-XXXXXX:INCT_TC::"
+  # URL_WEBHOOK_EC         = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Integrations-XXXXXX:URL_WEBHOOK_EC::"
 
-  # Flags
-  #CF_EMAIL       = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Flags-BUAFHQ:CF_EMAIL::"
-  #CF_KEY         = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Flags-BUAFHQ:CF_KEY::"
-  #CH_STATUS_PROV = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Flags-BUAFHQ:CH_STATUS_PROV::"
-  #TICKETDISCOUNT = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Flags-BUAFHQ:TICKETDISCOUNT::"
-  #TRAOFFLINE     = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Flags-BUAFHQ:TRAOFFLINE::"
-  #LEDGER_ENABLED = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Flags-BUAFHQ:LEDGER_ENABLED::"
+  # Flags: create prod/UrbaniApp/Flags in 562974826616 if needed.
+  # CF_EMAIL       = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Flags-XXXXXX:CF_EMAIL::"
+  # CF_KEY         = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Flags-XXXXXX:CF_KEY::"
+  # CH_STATUS_PROV = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Flags-XXXXXX:CH_STATUS_PROV::"
+  # TICKETDISCOUNT = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Flags-XXXXXX:TICKETDISCOUNT::"
+  # TRAOFFLINE     = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Flags-XXXXXX:TRAOFFLINE::"
+  # LEDGER_ENABLED = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Flags-XXXXXX:LEDGER_ENABLED::"
 
   # Wallet
   NEW_WALLET_SERVICE_URL               = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Wallet-UDrVOh:NEW_WALLET_SERVICE_URL::"
@@ -337,10 +339,11 @@ container_environment = {
 }
 
 # ses:SendEmail / ses:SendRawEmail scoped to the urbani.io SES identity,
-# attached to the TASK role. send_policy_arn output of stacks/25-ses.
-extra_task_policy_arns = {
-  ses = "arn:aws:iam::701179923456:policy/urbaniqa-qa-ses-send"
-}
+# attached to the TASK role. Deploy stacks/25-ses to prod first, then
+# uncomment with the send_policy_arn output.
+# extra_task_policy_arns = {
+#   ses = "arn:aws:iam::562974826616:policy/urbaniprod-prod-ses-send"
+# }
 
 tags = {
   owner = "main-team"

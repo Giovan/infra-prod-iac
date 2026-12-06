@@ -1,15 +1,15 @@
-# Account security baseline for UrbaniQA (701179923456).
+# Account security baseline for UrbaniProd (562974826616).
 #
-#   AWS_PROFILE=urbani-qa make security-apply ENV=qa
+#   AWS_PROFILE=urbani-prod make security-apply ENV=prod
 #
-# Applied once, before the workload. Account-scoped: a second QA environment
+# Applied once, before the workload. Account-scoped: a second Prod environment
 # in this account shares all of it and does not get a second copy.
 
-account_id = "701179923456"
+account_id = "562974826616"
 region     = "us-east-2"
-name       = "urbaniqa-security"
+name       = "urbaniprod-security"
 
-account_alias = "urbani-qa"
+account_alias = "urbani-prod"
 
 # --- Alerting --------------------------------------------------------------
 #
@@ -65,14 +65,14 @@ enable_access_analyzer = true
 #
 # Administration stays with the account root until the role that runs
 # Terraform is known. Then name it and a break-glass role, as for the workload
-# key in stacks/20-workload/envs/qa.tfvars.
+# key in stacks/20-workload/envs/prod.tfvars.
 #
 # kms_administrator_arns = []
 
 tags = {
   owner       = "platform-team"
   cost_center = "engineering"
-  account     = "urbani-qa"
+  account     = "urbani-prod"
 }
 
 # --- Who may touch the protected bucket --------------------------------------
@@ -80,6 +80,6 @@ tags = {
 # The trail bucket's own policy denies deleting the bucket or its policy to
 # everyone, and changing the default retention to everyone except these
 # permission sets — the ones that run Terraform. AdministratorAccess is the
-# set the account was bootstrapped with; UrbaniQA-Admin arrives with
+# set the account was bootstrapped with; UrbaniProd-Admin arrives with
 # stacks/45-identity.
-administrator_permission_sets = ["UrbaniQA-Admin", "AdministratorAccess"]
+administrator_permission_sets = ["UrbaniProd-Admin", "AdministratorAccess"]

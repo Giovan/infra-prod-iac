@@ -9,7 +9,7 @@ variable "platform_state_bucket" {
 variable "platform_state_key" {
   description = "Key of the platform state object, matching stacks/20-workload/backends/<env>.hcl."
   type        = string
-  default     = "workload/qa/terraform.tfstate"
+  default     = "workload/prod/terraform.tfstate"
 }
 
 variable "platform_state_region" {
@@ -38,7 +38,7 @@ variable "container_image" {
   description = <<-EOT
     Image to run, with a tag or a digest:
 
-      701179923456.dkr.ecr.us-east-2.amazonaws.com/checkout:qa
+      562974826616.dkr.ecr.us-east-2.amazonaws.com/checkout:prod
 
     Prefer a digest or an immutable tag over a moving one. With a moving tag,
     `terraform apply` produces no diff after a push and the rollout has to be
@@ -51,7 +51,7 @@ variable "ecr_repository_arns" {
   description = <<-EOT
     Repositories the execution role may pull from, as ARNs:
 
-      ["arn:aws:ecr:us-east-2:701179923456:repository/checkout"]
+      ["arn:aws:ecr:us-east-2:562974826616:repository/checkout"]
 
     An ARN, not the image URI that container_image takes. Pasting
     "<account>.dkr.ecr.<region>.amazonaws.com/checkout:latest" here produces
@@ -68,7 +68,7 @@ variable "ecr_repository_arns" {
 
   validation {
     condition     = alltrue([for a in var.ecr_repository_arns : can(regex("^arn:aws[a-z-]*:ecr:[a-z0-9-]+:[0-9]{12}:repository/.+$", a))])
-    error_message = "Each entry must be an ECR repository ARN like arn:aws:ecr:us-east-2:701179923456:repository/urbaniqa/checkout — not an image URI. Got: ${join(", ", [for a in var.ecr_repository_arns : a if !can(regex("^arn:aws[a-z-]*:ecr:[a-z0-9-]+:[0-9]{12}:repository/.+$", a))])}"
+    error_message = "Each entry must be an ECR repository ARN like arn:aws:ecr:us-east-2:562974826616:repository/urbani-prod/checkout — not an image URI. Got: ${join(", ", [for a in var.ecr_repository_arns : a if !can(regex("^arn:aws[a-z-]*:ecr:[a-z0-9-]+:[0-9]{12}:repository/.+$", a))])}"
   }
 }
 
@@ -294,13 +294,13 @@ variable "enable_kafka_access" {
 variable "readable_secret_prefixes" {
   description = <<-EOT
     Secrets Manager name prefixes this app's task role may read at runtime,
-    for example ["qa/UrbaniApp/"]. Every secret under a listed prefix is
+    for example ["prod/urbaniApp/"]. Every secret under a listed prefix is
     readable, including ones created later — which is the point when
     configuration is grouped and groups keep being added.
 
     A Secrets Manager ARN ends in a random six-character suffix, so the
-    prefix is matched with a wildcard and "qa/UrbaniApp/" covers
-    "qa/UrbaniApp/DB-cMHXS2" as well as any group added next week.
+    prefix is matched with a wildcard and "prod/urbaniApp/" covers
+    "prod/urbaniApp/DB-xxUFtk" as well as any group added next week.
 
     Keep prefixes narrow. Everything matching is readable for as long as the
     task runs, unlike container_secrets which is resolved once at start.
@@ -376,7 +376,7 @@ variable "github_repository" {
 }
 
 variable "github_deploy_environments" {
-  description = "GitHub environments whose jobs may deploy. Null means one named after the platform's environment (qa). Give that environment required reviewers in GitHub and it becomes the manual gate."
+  description = "GitHub environments whose jobs may deploy. Null means one named after the platform's environment (prod). Give that environment required reviewers in GitHub and it becomes the manual gate."
   type        = list(string)
   default     = null
 }
@@ -396,7 +396,7 @@ variable "log_retention_days" {
 }
 
 variable "container_insights" {
-  description = "Container Insights on this app's cluster. Null follows the platform's setting; container_insights in stacks/20-workload/envs/qa.tfvars says what it costs."
+  description = "Container Insights on this app's cluster. Null follows the platform's setting; container_insights in stacks/20-workload/envs/prod.tfvars says what it costs."
   type        = bool
   default     = null
 }
