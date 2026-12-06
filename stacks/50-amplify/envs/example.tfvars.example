@@ -1,0 +1,37 @@
+# Template for one Amplify app. Copy, do not edit in place:
+#
+#   cp envs/example.tfvars.example envs/<app>.tfvars
+#   cp backends/example.hcl.example backends/<app>.hcl
+#   $EDITOR both, then: TF_VAR_access_token=<gh token> make amplify-apply APP=<app>
+
+app        = "example-web"
+repository = "https://github.com/Urbani-App/example-web"
+
+branch_name  = "qa"
+branch_stage = "PRODUCTION"
+
+platform            = "WEB"
+use_repo_build_spec = true # keep the repo's amplify.yml authoritative
+
+environment_variables = {
+  API_BASE_URL = "https://support-qa.urbani.io"
+}
+
+enable_spa_rewrite = true
+
+# no-cache headers for un-hashed SPA entry files; omit for non-SPA sites.
+# custom_headers = <<-YAML
+#   customHeaders:
+#     - pattern: 'index.html'
+#       headers:
+#         - key: Cache-Control
+#           value: no-cache
+# YAML
+
+# Optional custom domain. Off by default; the default *.amplifyapp.com works.
+# domain_name = "support-qa.urbani.io"
+# domain_sub_domains = [{ branch_name = "qa", prefix = "" }]
+
+tags = {
+  owner = "example-team"
+}

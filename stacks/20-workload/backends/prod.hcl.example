@@ -1,0 +1,14 @@
+# Copy to prod.hcl and set the bucket printed by `make backend-apply ENV=prod`.
+#   cp backends/prod.hcl.example backends/prod.hcl
+#   terraform init -reconfigure -backend-config=backends/prod.hcl
+#
+# The real file is gitignored; only this example is committed.
+
+bucket = "urbaniprod-tfstate-562974826616-us-east-2"
+key    = "workload/prod/terraform.tfstate"
+region = "us-east-2"
+
+encrypt = true
+
+# Native S3 state locking, available from Terraform 1.10. No DynamoDB table.
+use_lockfile = true

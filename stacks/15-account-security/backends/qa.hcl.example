@@ -1,0 +1,10 @@
+# Copy to qa.hcl. Same bucket as the workload; its own key.
+#   cp backends/qa.hcl.example backends/qa.hcl
+
+bucket = "urbaniprod-tfstate-562974826616-us-east-2"
+key    = "account-security/qa/terraform.tfstate"
+region = "us-east-2"
+
+encrypt = true
+
+use_lockfile = true

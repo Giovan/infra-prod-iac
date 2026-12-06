@@ -1,0 +1,11 @@
+# Copy to <env>.hcl. One state object per environment, next to the platform's.
+#
+#   cp backends/example.hcl.example backends/qa.hcl
+
+bucket = "urbaniprod-tfstate-562974826616-us-east-2"
+key    = "observability/qa/terraform.tfstate"
+region = "us-east-2"
+
+encrypt = true
+
+use_lockfile = true

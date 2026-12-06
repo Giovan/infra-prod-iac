@@ -1,0 +1,4 @@
+bucket  = "urbaniprod-tfstate-562974826616-us-east-2"
+key     = "dns/qa/terraform.tfstate"
+region  = "us-east-2"
+encrypt = true

@@ -1,0 +1,13 @@
+# Copy to <app>.hcl. One state object per application: this is what lets an app
+# be destroyed without any other app being in the plan.
+#
+#   cp backends/example.hcl.example backends/checkout.hcl
+#   $EDITOR backends/checkout.hcl        # set the key to this app's name
+
+bucket = "urbaniprod-tfstate-562974826616-us-east-2"
+key    = "app/checkout/terraform.tfstate"
+region = "us-east-2"
+
+encrypt = true
+
+use_lockfile = true

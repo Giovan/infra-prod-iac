@@ -1,0 +1,31 @@
+# Copy to terraform.tfvars and replace the email addresses.
+#
+# Each address becomes the root user of a brand new AWS account, so it must be
+# globally unique across all of AWS and must be a mailbox you can actually
+# receive mail at (password resets and account verification go there).
+
+region = "us-east-2"
+
+organizational_units = {
+  infra       = { name = "Infra" }
+  development = { name = "Development" }
+}
+
+accounts = {
+  infra = {
+    name  = "Infra"
+    email = "aws+infra@example.com"
+    ou    = "infra"
+  }
+  development = {
+    name  = "Development"
+    email = "aws+development@example.com"
+    ou    = "development"
+  }
+}
+
+allowed_regions = ["us-east-2", "us-west-2"]
+
+tags = {
+  owner = "platform-team"
+}

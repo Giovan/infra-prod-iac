@@ -1,0 +1,48 @@
+version: 0.2
+
+# Runs tests/api from the bundle stacks/35-ci uploaded. Inline in the CodeBuild
+# project on purpose: a build started by a pipeline's Test stage gets that
+# pipeline's source artifact as its working directory, and a buildspec path
+# would be looked for in the application repository.
+#
+# Everything the run needs arrives as environment variables; see
+# tests/api/run.sh for the contract. Identities come from one Secrets Manager
+# JSON secret, whose keys are exported as-is.
+
+env:
+  shell: bash
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 20
+    commands:
+      - npm install -g "newman@${NEWMAN_VERSION}" --no-fund --no-audit --loglevel=error
+  pre_build:
+    commands:
+      - mkdir -p urbani-api-tests
+      - aws s3 cp --recursive --only-show-errors "s3://${BUNDLE_BUCKET}/${BUNDLE_PREFIX}/" urbani-api-tests/
+      - chmod +x urbani-api-tests/run.sh
+  build:
+    commands:
+      - |
+        set -euo pipefail
+        # No value in the secret yet is not an error: the health and public
+        # tiers still run and run.sh reports the authenticated folders skipped.
+        if secret="$(aws secretsmanager get-secret-value --secret-id "${IDENTITIES_SECRET_ARN}" --query SecretString --output text 2>/dev/null)" \
+           && [ -n "${secret}" ] && [ "${secret}" != "None" ]; then
+          eval "$(printf '%s' "${secret}" | python3 -c 'import json, shlex, sys
+d = json.load(sys.stdin)
+print("\n".join(f"export {k}={shlex.quote(str(v))}" for k, v in d.items() if k.isidentifier() and str(v) != ""))')"
+          echo "identities secret loaded: $(printf '%s' "${secret}" | python3 -c 'import json, sys; print(" ".join(sorted(json.load(sys.stdin))))')"
+        else
+          echo "identities secret ${IDENTITIES_SECRET_ARN} has no value yet; the authenticated tier will be skipped"
+        fi
+        unset secret
+        API_TEST_REPORT_DIR="${CODEBUILD_SRC_DIR}/urbani-api-tests/reports" urbani-api-tests/run.sh
+
+reports:
+  api-tests:
+    files:
+      - "urbani-api-tests/reports/*.xml"
+    file-format: JUNITXML

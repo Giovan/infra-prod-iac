@@ -1,0 +1,14 @@
+# Copy to qa.hcl and set the bucket printed by `make backend-apply ENV=qa`.
+#   cp backends/qa.hcl.example backends/qa.hcl
+#   terraform init -reconfigure -backend-config=backends/qa.hcl
+#
+# The real file is gitignored; only this example is committed.
+
+bucket = "urbaniprod-tfstate-562974826616-us-east-2"
+key    = "workload/qa/terraform.tfstate"
+region = "us-east-2"
+
+encrypt = true
+
+# Native S3 state locking, available from Terraform 1.10. No DynamoDB table.
+use_lockfile = true

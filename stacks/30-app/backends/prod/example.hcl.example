@@ -1,0 +1,13 @@
+# Copy to <app>.hcl for each production app. One state object per application.
+#
+#   cp backends/prod/example.hcl.example backends/prod/auth.hcl
+#   # Set the key to this app's name, then:
+#   terraform init -reconfigure -backend-config=backends/prod/auth.hcl
+
+bucket = "urbaniprod-tfstate-562974826616-us-east-2"
+key    = "app/prod/checkout/terraform.tfstate"
+region = "us-east-2"
+
+encrypt = true
+
+use_lockfile = true

@@ -1,0 +1,28 @@
+# Copy to terraform.tfvars and fill in the ids from the Organizations console.
+# Run with credentials for the MANAGEMENT account:
+#
+#   AWS_PROFILE=urbani-management make org-guardrails-apply
+
+home_region     = "us-east-2"
+allowed_regions = ["us-east-2"]
+
+# Two accounts in a Security OU. Create them in the Organizations console if
+# they do not exist yet; nothing else should ever be deployed into either.
+log_archive_account_id = "000000000000"
+audit_account_id       = "000000000000"
+
+# The OU(s) holding UrbaniQA and any other workload account. Not the Security
+# OU. Find the ids in the Organizations console; they look like ou-abcd-12345678.
+workload_ou_ids = ["ou-xxxx-xxxxxxxx"]
+
+attach_baseline_to_root     = true
+deny_iam_users_in_workloads = true
+
+enable_organization_trail      = true
+enable_guardduty_delegation    = true
+enable_security_hub_delegation = true
+enable_config_aggregator       = true
+
+tags = {
+  owner = "platform-team"
+}

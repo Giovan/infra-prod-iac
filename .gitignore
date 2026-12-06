@@ -1,0 +1,54 @@
+.terraform/
+.terraform-validate/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+
+# Real values stay out of git; only the .example files are committed.
+*.tfvars
+!stacks/20-workload/envs/*.tfvars
+
+# App configs carry no secrets — an image URI, a host name, a rule priority —
+# and they are the only record of which applications exist. Commit them.
+!stacks/30-app/envs/*.tfvars
+
+# The API test runner's values are a schedule and a few switches.
+!stacks/35-ci/envs/*.tfvars
+
+# The observability proof of concept's values are a schedule, model ids and
+# caps. Its Lambda zips are built at plan time and never committed.
+!stacks/38-observability-poc/envs/*.tfvars
+stacks/38-observability-poc/.build/*
+!stacks/38-observability-poc/.build/.gitkeep
+
+# The security baseline's values are account ids, a bucket ARN and alert
+# addresses — the same class of thing the workload tfvars already commits.
+!stacks/15-account-security/envs/*.tfvars
+*.hcl
+!.terraform.lock.hcl
+!**/*.hcl.example
+
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+*.tfplan
+.terraformrc
+terraform.rc
+
+.DS_Store
+
+# Rendered by `make team-kit`; regenerate rather than commit.
+dist/
+
+# A raw Postman export carries live tokens and real phone numbers. Only what
+# tests/api/curate.py and generate.py write under tests/api is committed.
+/*.postman_collection.json
+tests/api/raw/
+tests/api/reports/
+
+# Python bytecode from running the Lambda unit tests or tests/api tooling.
+__pycache__/
+*.pyc

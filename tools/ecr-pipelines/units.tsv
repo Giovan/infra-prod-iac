@@ -1,0 +1,34 @@
+# One line per unit:  <app>  <full_repo_id>  <branch>
+# Separated by whitespace (tabs or spaces both work). Lines starting with # are ignored.
+#
+# app  -> ECR repo urbani-prod-v2/<app>, pipeline urbani-prod-v2-<app>, bucket urbani-prod-v2-<app>-...
+#        Must be lowercase: ECR repository names and S3 bucket names reject capitals,
+#        and stacks/30-app validates app slugs as ^[a-z][a-z0-9-]{1,23}$ for the same reason.
+#
+# auth is already built and working - listed here only for reference, commented out.
+#auth	Urbani-App/urbani_app_auth	main-v2-main
+
+main		    Urbani-App/urbani_app_node		            main-v2
+auth            Urbani-App/urbani_app_node                  main-v2
+info		    Urbani-App/urbani_app_info_source           main-v2
+six		        Urbani-App/urbani-six-functions		        main-v2
+seven		    Urbani-App/urbani_seven_functions	        main-v2
+support		    Urbani-App/urbani-support-functions	        main-v2
+oxxo		    Urbani-App/urbani_oxxo_functions	        main-v2
+del-rio		    Urbani-App/urbani_del_rio_functions	        main-v2
+rpm		        Urbani-App/urbani-rpm-recargas		        main-v2
+wallet		    Urbani-App/urbani-wallet		            main-v2
+cash-payments	Urbani-App/urbani_cash_payments		        main-v2
+static		    Urbani-App/urbani-app-static		        main-v2
+static-cdd	    Urbani-App/urbani-static-cdd		        main-v2
+recharges       Urbani-App/urbani-recargas                  main-v2
+uanl            Urbani-App/urbani_uanl_functions            main-v2
+gps             Urbani-App/urb-gps                          main-v2
+media-manager   Urbani-App/urbani-media-manager             main-v2
+eventos         Urbani-App/urbani-eventos                   main-v2
+coupons         Urbani-App/urbani_app_coupons               main-v2
+payments        Urbani-App/urbani_app_payments              main-v2
+stp             Urbani-App/stp-integration                  main-v2
+push            Urbani-App/urbani-push-notifications        main-v2
+financial       Urbani-App/urbani-financial-transactions    main-v2
+test-services   Urbani-App/PE-test-services                 main-v2

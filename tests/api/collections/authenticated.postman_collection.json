@@ -1,0 +1,955 @@
+{
+  "info": {
+    "_postman_id": "38c84c85-d69f-5000-9fa9-d94fbf9e32b9",
+    "name": "urbani authenticated",
+    "description": "QA-safe authenticated requests curated from the team's Postman export by tests/api/curate.py. Edit SELECTION there, not this file.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const ciHeader = pm.environment.get('ci_header_name');",
+          "const ciValue = pm.environment.get('ci_header_value');",
+          "if (ciHeader && ciValue) {",
+          "    pm.request.headers.upsert({ key: ciHeader, value: ciValue });",
+          "}"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test('not blocked by the Cloudflare challenge', function () {",
+          "    pm.expect(pm.response.headers.get('cf-mitigated') || '', 'cf-mitigated header')",
+          "        .to.not.equal('challenge');",
+          "});"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "auth",
+      "description": "identity: app. Signs the QA test user in by pin and stores user_token as token-app for the folders below.",
+      "item": [
+        {
+          "name": "auth status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('request reached the host', function () {",
+                  "    pm.expect(pm.response.code, 'no response: hostname did not resolve or the connection failed').to.be.a('number');",
+                  "});",
+                  "if (typeof pm.response.code === 'number') {",
+                  "    pm.test('status 2xx', function () {",
+                  "        pm.expect(pm.response.code, 'status ' + pm.response.code).to.be.within(200, 299);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-language",
+                "value": "en"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{host-auth}}/app/p/user/auth-status",
+              "host": [
+                "{{host-auth}}"
+              ],
+              "path": [
+                "app",
+                "p",
+                "user",
+                "auth-status"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"phone\": \"{{qa_phone}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "sign-in",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// firebase_cm is a second registration token; QA needs no distinct one.",
+                  "if (!pm.environment.get('qa_firebase_cm')) {",
+                  "    pm.variables.set('qa_firebase_cm', pm.environment.get('qa_firebase_id'));",
+                  "}",
+                  "if (!pm.environment.get('qa_device_id')) {",
+                  "    pm.variables.set('qa_device_id', 'ci-newman');",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('request reached the host', function () {",
+                  "    pm.expect(pm.response.code, 'no response: hostname did not resolve or the connection failed').to.be.a('number');",
+                  "});",
+                  "if (typeof pm.response.code === 'number') {",
+                  "    pm.test('status 2xx', function () {",
+                  "        pm.expect(pm.response.code, 'status ' + pm.response.code).to.be.within(200, 299);",
+                  "    });",
+                  "}",
+                  "const body = pm.response.json();",
+                  "pm.test('sign-in returned user_token', function () {",
+                  "    pm.expect(body.user_token, 'user_token').to.be.a('string').that.is.not.empty;",
+                  "});",
+                  "if (body.user_token) {",
+                  "    pm.environment.set('token-app', body.user_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "version",
+                "value": "0"
+              },
+              {
+                "key": "os",
+                "value": "0"
+              },
+              {
+                "key": "deviceid",
+                "value": "{{qa_device_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{host-auth}}/app/p/sign-in",
+              "host": [
+                "{{host-auth}}"
+              ],
+              "path": [
+                "app",
+                "p",
+                "sign-in"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"pin\": \"{{qa_pin}}\",\n    \"phone\": {{qa_phone}},\n    \"firebase_id\": \"{{qa_firebase_id}}\",\n    \"firebase_cm\": \"{{qa_firebase_cm}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get-info-user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('request reached the host', function () {",
+                  "    pm.expect(pm.response.code, 'no response: hostname did not resolve or the connection failed').to.be.a('number');",
+                  "});",
+                  "if (typeof pm.response.code === 'number') {",
+                  "    pm.test('status 2xx', function () {",
+                  "        pm.expect(pm.response.code, 'status ' + pm.response.code).to.be.within(200, 299);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{host-auth}}/app/p/get-info-user",
+              "host": [
+                "{{host-auth}}"
+              ],
+              "path": [
+                "app",
+                "p",
+                "get-info-user"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token-app}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "main",
+      "description": "identity: app",
+      "item": [
+        {
+          "name": "config v2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('request reached the host', function () {",
+                  "    pm.expect(pm.response.code, 'no response: hostname did not resolve or the connection failed').to.be.a('number');",
+                  "});",
+                  "if (typeof pm.response.code === 'number') {",
+                  "    pm.test('status 2xx', function () {",
+                  "        pm.expect(pm.response.code, 'status ' + pm.response.code).to.be.within(200, 299);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-language",
+                "value": "es"
+              }
+            ],
+            "url": {
+              "raw": "{{host-main}}/app/g/config/v2",
+              "host": [
+                "{{host-main}}"
+              ],
+              "path": [
+                "app",
+                "g",
+                "config",
+                "v2"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token-app}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "favorite services",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('request reached the host', function () {",
+                  "    pm.expect(pm.response.code, 'no response: hostname did not resolve or the connection failed').to.be.a('number');",
+                  "});",
+                  "if (typeof pm.response.code === 'number') {",
+                  "    pm.test('status 2xx', function () {",
+                  "        pm.expect(pm.response.code, 'status ' + pm.response.code).to.be.within(200, 299);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{host-main}}/app/rpm/favorite-service?sub_type=Tiempo_aire",
+              "host": [
+                "{{host-main}}"
+              ],
+              "path": [
+                "app",
+                "rpm",
+                "favorite-service"
+              ],
+              "query": [
+                {
+                  "key": "sub_type",
+                  "value": "Tiempo_aire"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token-app}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "info",
+      "description": "identity: app",
+      "item": [
+        {
+          "name": "histories filters",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('request reached the host', function () {",
+                  "    pm.expect(pm.response.code, 'no response: hostname did not resolve or the connection failed').to.be.a('number');",
+                  "});",
+                  "if (typeof pm.response.code === 'number') {",
+                  "    pm.test('status 2xx', function () {",
+                  "        pm.expect(pm.response.code, 'status ' + pm.response.code).to.be.within(200, 299);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-language",
+                "value": "es"
+              }
+            ],
+            "url": {
+              "raw": "{{host-info}}/app/histories/filters?type=urbicoins",
+              "host": [
+                "{{host-info}}"
+              ],
+              "path": [
+                "app",
+                "histories",
+                "filters"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "urbicoins"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token-app}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "histories movements",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('request reached the host', function () {",
+                  "    pm.expect(pm.response.code, 'no response: hostname did not resolve or the connection failed').to.be.a('number');",
+                  "});",
+                  "if (typeof pm.response.code === 'number') {",
+                  "    pm.test('status 2xx', function () {",
+                  "        pm.expect(pm.response.code, 'status ' + pm.response.code).to.be.within(200, 299);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{host-info}}/app/histories/movements",
+              "host": [
+                "{{host-info}}"
+              ],
+              "path": [
+                "app",
+                "histories",
+                "movements"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token-app}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "histories graphics",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('request reached the host', function () {",
+                  "    pm.expect(pm.response.code, 'no response: hostname did not resolve or the connection failed').to.be.a('number');",
+                  "});",
+                  "if (typeof pm.response.code === 'number') {",
+                  "    pm.test('status 2xx', function () {",
+                  "        pm.expect(pm.response.code, 'status ' + pm.response.code).to.be.within(200, 299);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-language",
+                "value": "es"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{host-info}}/app/histories/graphics",
+              "host": [
+                "{{host-info}}"
+              ],
+              "path": [
+                "app",
+                "histories",
+                "graphics"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token-app}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "static-cdd",
+      "description": "identity: app. The export used the main app's user token here; confirm static-cdd accepts it.",
+      "item": [
+        {
+          "name": "mobility info",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('request reached the host', function () {",
+                  "    pm.expect(pm.response.code, 'no response: hostname did not resolve or the connection failed').to.be.a('number');",
+                  "});",
+                  "if (typeof pm.response.code === 'number') {",
+                  "    pm.test('status 2xx', function () {",
+                  "        pm.expect(pm.response.code, 'status ' + pm.response.code).to.be.within(200, 299);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{host-static-cdd}}/api/v1/mobility/info",
+              "host": [
+                "{{host-static-cdd}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "mobility",
+                "info"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token-app}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "urbicoins config",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('request reached the host', function () {",
+                  "    pm.expect(pm.response.code, 'no response: hostname did not resolve or the connection failed').to.be.a('number');",
+                  "});",
+                  "if (typeof pm.response.code === 'number') {",
+                  "    pm.test('status 2xx', function () {",
+                  "        pm.expect(pm.response.code, 'status ' + pm.response.code).to.be.within(200, 299);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{host-static-cdd}}/api/v1/urbicoins/config",
+              "host": [
+                "{{host-static-cdd}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "urbicoins",
+                "config"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token-app}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "config versions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('request reached the host', function () {",
+                  "    pm.expect(pm.response.code, 'no response: hostname did not resolve or the connection failed').to.be.a('number');",
+                  "});",
+                  "if (typeof pm.response.code === 'number') {",
+                  "    pm.test('status 2xx', function () {",
+                  "        pm.expect(pm.response.code, 'status ' + pm.response.code).to.be.within(200, 299);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{host-static-cdd}}/api/v1/config/versions",
+              "host": [
+                "{{host-static-cdd}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "config",
+                "versions"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token-app}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "messages",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('request reached the host', function () {",
+                  "    pm.expect(pm.response.code, 'no response: hostname did not resolve or the connection failed').to.be.a('number');",
+                  "});",
+                  "if (typeof pm.response.code === 'number') {",
+                  "    pm.test('status 2xx', function () {",
+                  "        pm.expect(pm.response.code, 'status ' + pm.response.code).to.be.within(200, 299);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{host-static-cdd}}/api/v1/messages",
+              "host": [
+                "{{host-static-cdd}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "messages"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token-app}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "media-manager",
+      "description": "identity: app. The export sent a user token in a literal header; confirm media-manager accepts token-app.",
+      "item": [
+        {
+          "name": "user campaigns",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('request reached the host', function () {",
+                  "    pm.expect(pm.response.code, 'no response: hostname did not resolve or the connection failed').to.be.a('number');",
+                  "});",
+                  "if (typeof pm.response.code === 'number') {",
+                  "    pm.test('status 2xx', function () {",
+                  "        pm.expect(pm.response.code, 'status ' + pm.response.code).to.be.within(200, 299);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{host-media-manager}}/campaigns/userCampaigns",
+              "host": [
+                "{{host-media-manager}}"
+              ],
+              "path": [
+                "campaigns",
+                "userCampaigns"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token-app}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "eventos",
+      "description": "identity: events. Logs in with the eventos QA account and stores access_token as token-event.",
+      "item": [
+        {
+          "name": "login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('request reached the host', function () {",
+                  "    pm.expect(pm.response.code, 'no response: hostname did not resolve or the connection failed').to.be.a('number');",
+                  "});",
+                  "if (typeof pm.response.code === 'number') {",
+                  "    pm.test('status 2xx', function () {",
+                  "        pm.expect(pm.response.code, 'status ' + pm.response.code).to.be.within(200, 299);",
+                  "    });",
+                  "}",
+                  "const body = pm.response.json();",
+                  "pm.test('login returned access_token', function () {",
+                  "    pm.expect(body.access_token, 'access_token').to.be.a('string').that.is.not.empty;",
+                  "});",
+                  "if (body.access_token) {",
+                  "    pm.environment.set('token-event', body.access_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{host-eventos}}/auth/login",
+              "host": [
+                "{{host-eventos}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"{{qa_events_email}}\",\n    \"password\": \"{{qa_events_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "list events",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('request reached the host', function () {",
+                  "    pm.expect(pm.response.code, 'no response: hostname did not resolve or the connection failed').to.be.a('number');",
+                  "});",
+                  "if (typeof pm.response.code === 'number') {",
+                  "    pm.test('status 2xx', function () {",
+                  "        pm.expect(pm.response.code, 'status ' + pm.response.code).to.be.within(200, 299);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{host-eventos}}/events?page=1&limit=10",
+              "host": [
+                "{{host-eventos}}"
+              ],
+              "path": [
+                "events"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token-event}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "list categories",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('request reached the host', function () {",
+                  "    pm.expect(pm.response.code, 'no response: hostname did not resolve or the connection failed').to.be.a('number');",
+                  "});",
+                  "if (typeof pm.response.code === 'number') {",
+                  "    pm.test('status 2xx', function () {",
+                  "        pm.expect(pm.response.code, 'status ' + pm.response.code).to.be.within(200, 299);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{host-eventos}}/event-categories",
+              "host": [
+                "{{host-eventos}}"
+              ],
+              "path": [
+                "event-categories"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token-event}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": []
+}

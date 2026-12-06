@@ -1,0 +1,32 @@
+# Copy to terraform.tfvars. Run with credentials for the MANAGEMENT account
+# (or the delegated Identity Center administrator):
+#
+#   AWS_PROFILE=urbani-management make identity-plan
+#   AWS_PROFILE=urbani-management make identity-apply
+
+# Where Identity Center was enabled. Not where the workload runs.
+identity_center_region = "us-east-2"
+workload_region        = "us-east-2"
+
+# What people already sign in with: the sso_start_url and the [sso-session]
+# name in ~/.aws/config. The printed cli_config reuses both.
+access_portal_url = "https://identitycenter.amazonaws.com/ssoins-6684ece0af340a79"
+sso_session_name  = "urbani-qa-env"
+
+account_id = "701179923456"
+
+# The names the workload stack already refers to. Change one here and change
+# kms_operator_permission_sets in stacks/20-workload/envs/qa.tfvars to match.
+admin_permission_set_name     = "UrbaniQA-Admin"
+developer_permission_set_name = "UrbaniQA-Developer"
+
+# Groups. Looked up by display name unless create_groups = true; with an
+# external identity provider they come from there, so create them (or map
+# existing ones) in the provider and name them here.
+admin_group_name     = "urbaniqa-admins"
+developer_group_name = "urbaniqa-developers"
+create_groups        = false
+
+tags = {
+  owner = "platform-team"
+}

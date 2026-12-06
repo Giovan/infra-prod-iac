@@ -1,0 +1,13 @@
+# Copy to <app>.hcl. One state object per Amplify app, so an app can be
+# destroyed without any other being in the plan.
+#
+#   cp backends/example.hcl.example backends/<app>.hcl
+#   $EDITOR backends/<app>.hcl        # set key to this app's name
+
+bucket = "urbaniprod-tfstate-562974826616-us-east-2"
+key    = "amplify/example/terraform.tfstate"
+region = "us-east-2"
+
+encrypt = true
+
+use_lockfile = true

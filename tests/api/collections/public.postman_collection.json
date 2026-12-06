@@ -1,0 +1,326 @@
+{
+  "info": {
+    "_postman_id": "1f1a85cf-b609-5bb3-8223-c5486e66c0e3",
+    "name": "urbani public",
+    "description": "QA-safe public requests curated from the team's Postman export by tests/api/curate.py. Edit SELECTION there, not this file.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const ciHeader = pm.environment.get('ci_header_name');",
+          "const ciValue = pm.environment.get('ci_header_value');",
+          "if (ciHeader && ciValue) {",
+          "    pm.request.headers.upsert({ key: ciHeader, value: ciValue });",
+          "}"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test('not blocked by the Cloudflare challenge', function () {",
+          "    pm.expect(pm.response.headers.get('cf-mitigated') || '', 'cf-mitigated header')",
+          "        .to.not.equal('challenge');",
+          "});"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "static-cdd",
+      "description": "Catalog reads that need no identity.",
+      "item": [
+        {
+          "name": "configs cities MTY",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('request reached the host', function () {",
+                  "    pm.expect(pm.response.code, 'no response: hostname did not resolve or the connection failed').to.be.a('number');",
+                  "});",
+                  "if (typeof pm.response.code === 'number') {",
+                  "    pm.test('status 2xx', function () {",
+                  "        pm.expect(pm.response.code, 'status ' + pm.response.code).to.be.within(200, 299);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{host-static-cdd}}/api/v1/configs/cities/MTY",
+              "host": [
+                "{{host-static-cdd}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "configs",
+                "cities",
+                "MTY"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "static",
+      "description": "Public configuration and rates.",
+      "item": [
+        {
+          "name": "support url",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('request reached the host', function () {",
+                  "    pm.expect(pm.response.code, 'no response: hostname did not resolve or the connection failed').to.be.a('number');",
+                  "});",
+                  "if (typeof pm.response.code === 'number') {",
+                  "    pm.test('status 2xx', function () {",
+                  "        pm.expect(pm.response.code, 'status ' + pm.response.code).to.be.within(200, 299);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "ip-client",
+                "value": "-"
+              },
+              {
+                "key": "x-language",
+                "value": "es"
+              }
+            ],
+            "url": {
+              "raw": "{{host-static}}/app/v2/support/url",
+              "host": [
+                "{{host-static}}"
+              ],
+              "path": [
+                "app",
+                "v2",
+                "support",
+                "url"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "rates v3",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('request reached the host', function () {",
+                  "    pm.expect(pm.response.code, 'no response: hostname did not resolve or the connection failed').to.be.a('number');",
+                  "});",
+                  "if (typeof pm.response.code === 'number') {",
+                  "    pm.test('status 2xx', function () {",
+                  "        pm.expect(pm.response.code, 'status ' + pm.response.code).to.be.within(200, 299);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{host-static}}/app/g/rates/v3",
+              "host": [
+                "{{host-static}}"
+              ],
+              "path": [
+                "app",
+                "g",
+                "rates",
+                "v3"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"rate_type\": \"ORDINARIA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "gps",
+      "description": "KMZ generation for a known route; reads route data, writes nothing.",
+      "item": [
+        {
+          "name": "kmz",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('request reached the host', function () {",
+                  "    pm.expect(pm.response.code, 'no response: hostname did not resolve or the connection failed').to.be.a('number');",
+                  "});",
+                  "if (typeof pm.response.code === 'number') {",
+                  "    pm.test('status 2xx', function () {",
+                  "        pm.expect(pm.response.code, 'status ' + pm.response.code).to.be.within(200, 299);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "ip-client",
+                "value": "-"
+              },
+              {
+                "key": "x-language",
+                "value": "es"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{host-gps}}/app/kmz",
+              "host": [
+                "{{host-gps}}"
+              ],
+              "path": [
+                "app",
+                "kmz"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"branch\": \"Ruta 211 Directa York\",\n    \"route\": \"RUTA 211\",\n    \"type\": \"RUTA EXPRESS\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "kmz line",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('request reached the host', function () {",
+                  "    pm.expect(pm.response.code, 'no response: hostname did not resolve or the connection failed').to.be.a('number');",
+                  "});",
+                  "if (typeof pm.response.code === 'number') {",
+                  "    pm.test('status 2xx', function () {",
+                  "        pm.expect(pm.response.code, 'status ' + pm.response.code).to.be.within(200, 299);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "ip-client",
+                "value": "-"
+              },
+              {
+                "key": "x-language",
+                "value": "es"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{host-gps}}/app/kmz/line",
+              "host": [
+                "{{host-gps}}"
+              ],
+              "path": [
+                "app",
+                "kmz",
+                "line"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"branch\": \"Ruta 211 Directa York\",\n    \"route\": \"RUTA 211\",\n    \"type\": \"RUTA EXPRESS\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": []
+}
