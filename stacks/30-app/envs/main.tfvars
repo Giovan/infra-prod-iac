@@ -146,7 +146,6 @@ container_secrets = {
   # image is being updated to read REDIS_ENDPOINT + IAM auth.
 
   # Misc
-
   DEBUG                     = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:DEBUG::"
   TZ                        = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:TZ::"
   URBICOINS_MAX             = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:URBICOINS_MAX::"
@@ -171,7 +170,7 @@ container_secrets = {
   SESSION_COUNT             = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:SESSION_COUNT::"
   TICKETDISCOUNT            = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:TICKETDISCOUNT::"
   TRAOFFLINE                = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:TRAOFFLINE::"
-  
+
   # SENTRY_DSN                = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:SENTRY_DSN::"
   # SENTRY_TRACES_SAMPLE_RATE = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:SENTRY_TRACES_SAMPLE_RATE::"
   
@@ -221,7 +220,7 @@ container_secrets = {
   # API_KEY     = "/Financial/Transaction-:API_KEY::"
   # CRYPTO_KEY  = "/Financial/Transaction-:CRYPTO_KEY::"
 
-  # AMQP_URL               = ":AMQP_URL::"
+  AMQP_URL               = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:AMQP_URL::"
 
   # Integrations
   

@@ -28,6 +28,32 @@ make workload-apply ENV=prod       # platform; requests the certificate, prints 
 AWS_PROFILE=urbani-prod make app-plan APP=main
 make app-apply      APP=auth     # per app
 
+What goes in FIREBASE_SERVICE_ACCOUNT
+
+The entire service-account JSON — the same content as the files in src/keys/. For QA that's the dev project (urbani-dev-b5b4e). Base64 is safer than raw: private_key contains literal newlines that get mangled by Terraform/CloudFormation templates and shell quoting.
+
+base64 -i src/keys/proyecto-ruta-f8800-firebase-adminsdk-gc9ak-d871b63b3c.json | tr -d '\n' > /tmp/fb.b64
+
+aws secretsmanager create-secret \
+  --name prod/UrbaniApp/FIREBASE_SERVICE_ACCOUNT \
+  --secret-string file:///tmp/fb.b64 \
+  --region us-east-2
+
+rm /tmp/fb.b64
+
+{
+    "ARN": "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/FIREBASE_SERVICE_ACCOUNT-PjVBnr",
+    "Name": "prod/UrbaniApp/FIREBASE_SERVICE_ACCOUNT",
+    "VersionId": "0cc83fc5-7969-4f97-b5de-1fbde23cf4a7"
+}
+
+Then in the QA task definition:
+
+"secrets": [
+  { "name": "FIREBASE_SERVICE_ACCOUNT",
+    "valueFrom": "arn:aws:secretsmanager:us-east-1:ACCOUNT:secret:dev/UrbaniApp/FIREBASE_SERVICE_ACCOUNT" }
+]
+
 # then from the management account: stacks/40-organization-guardrails
 
 Before you apply — in this order
