@@ -201,8 +201,8 @@ container_secrets = {
 
   # Firebase: create prod/UrbaniApp/Firebase in account 562974826616, then
   # uncomment with the correct ARN.
-  # FIREBASE_KEYS            = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Firebase-XXXXXX:FIREBASE_KEYS::"
-  # FIREBASE_SERVICE_ACCOUNT = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Firebase-XXXXXX:FIREBASE_SERVICE_ACCOUNT::"
+  FIREBASE_KEYS            = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Firebase-zjsy5G:FIREBASE_KEYS::"
+  FIREBASE_SERVICE_ACCOUNT = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/FIREBASE_SERVICE_ACCOUNT-PjVBnr:FIREBASE_SERVICE_ACCOUNT::"
 
   # Payments
   # CONEKTA_KEY        = "/UrbaniApp/Payments-NgYhP6:CONEKTA_KEY::"
@@ -290,6 +290,8 @@ extra_readable_secret_arns = [
   "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Guardsquare-CpdWCM",
   "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Guardsquare-android-d1wnib",
   "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Guardsquare-ios-JmyGl8",
+  "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Firebase-zjsy5G",
+  "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/FIREBASE_SERVICE_ACCOUNT-PjVBnr"
 ]
 
 # --- Secrets this app reads at RUNTIME, with its own task role ---------------

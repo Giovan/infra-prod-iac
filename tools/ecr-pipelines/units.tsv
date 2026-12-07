@@ -9,7 +9,7 @@
 #auth	Urbani-App/urbani_app_auth	main-v2-main
 
 main		    Urbani-App/urbani_app_node		            main-v2
-auth            Urbani-App/urbani_app_node                  main-v2
+auth            Urbani-App/urbani_app_auth                  main-v2
 info		    Urbani-App/urbani_app_info_source           main-v2
 six		        Urbani-App/urbani-six-functions		        main-v2
 seven		    Urbani-App/urbani_seven_functions	        main-v2

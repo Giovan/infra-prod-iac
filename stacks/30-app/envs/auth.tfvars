@@ -171,7 +171,7 @@ container_secrets = {
 
   # Firebase: create prod/UrbaniApp/Firebase in account 562974826616, then
   # uncomment with the correct ARN.
-  FIREBASE_KEYS            = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Firebase-:FIREBASE_KEYS::"
+  FIREBASE_KEYS            = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Firebase-zjsy5G:FIREBASE_KEYS::"
   FIREBASE_SERVICE_ACCOUNT = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/FIREBASE_SERVICE_ACCOUNT-PjVBnr:FIREBASE_SERVICE_ACCOUNT::"
 
   # Payments
@@ -184,6 +184,8 @@ container_secrets = {
   # Crypto
   AES_IV  = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Crypto-av0brU:AES_IV::"
   AES_KEY = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Crypto-av0brU:AES_KEY::"
+
+  AMQP_URL = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:AMQP_URL::"
 
   # Integrations
   CAMP_RA = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Cash-5fiOd1:CAMP_RA::"
@@ -221,13 +223,15 @@ container_secrets = {
 extra_readable_secret_arns = [
   "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/DB-mE6JZS",
   "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/StaticDB-zrMMDc",
-  "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Misc-q6ETma",
+  "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3",
   "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Twilio-yh58R1",
   "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Firebase-FbdLwW",
   "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Payments-NgYhP6",
   "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Crypto-av0brU",
   "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Guardsquare-CpdWCM",
-  "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Guardsquare-ios-JmyGl8"
+  "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Guardsquare-ios-JmyGl8",
+  "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Firebase-zjsy5G",
+  "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/FIREBASE_SERVICE_ACCOUNT-PjVBnr"
 ]
 
 # --- Hardening -------------------------------------------------------------

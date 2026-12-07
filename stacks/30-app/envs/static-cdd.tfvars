@@ -57,7 +57,7 @@ cpu_architecture = "ARM64" # urbaniqa/static-cdd:latest is an OCI index carrying
 # Network reachability only. The credentials do NOT come from the platform's
 # injected PG* variables — this app ignores its process environment entirely
 # (see below) and reads DB_HOST/DB_USER/DB_PASSWORD from its own secret group.
-database_access = ["primary"]
+database_access     = []
 
 # The app's Redis settings live in qa/urbani-static-cdd/redis, pointed at the
 # platform Valkey (urbaniqa-qa-valkey). enable_cache_access is what adds this
@@ -74,7 +74,7 @@ database_access = ["primary"]
 # from the platform. In that mode whatever userinfo REDIS_ADDR in the secret
 # carries is ignored, and the address should be the primary endpoint
 # (master.urbaniqa-qa-valkey...), not a node's.
-enable_cache_access = true
+enable_cache_access = false
 enable_kafka_access = false
 
 # --- Secrets -----------------------------------------------------------------

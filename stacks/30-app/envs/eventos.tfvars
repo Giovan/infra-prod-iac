@@ -57,8 +57,8 @@ cpu_architecture = "ARM64" # the image pipelines build amd64 + arm64 under one t
 # Every line here is a security group rule and a credential grant. An app that
 # names nothing reaches nothing, which is the right starting point.
 
-database_access     = ["primary"]
-enable_cache_access = true
+database_access     = []
+enable_cache_access = false
 enable_kafka_access = false
 
 # --- Secrets -----------------------------------------------------------------
@@ -230,9 +230,8 @@ container_environment = {
   # the replication group id the token is signed against, not the endpoint,
   # which is why both are needed. REDIS_HOST is the primary endpoint, the one
   # that follows a failover.
-  REDIS_HOST           = "master.urbaniqa-qa-valkey.eaw2ez.use1.cache.amazonaws.com"
-  REDIS_IAM_AUTH       = "true"
-  REDIS_IAM_CACHE_NAME = "urbaniqa-qa-valkey"
+  # REDIS_HOST supplied by container_secrets from prod/urbaniApp/Misc.
+  # REDIS_IAM_AUTH and REDIS_IAM_CACHE_NAME removed: no platform Valkey in prod.
 }
 
 tags = {

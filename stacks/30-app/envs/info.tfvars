@@ -11,12 +11,12 @@ app = "info"
 
 # --- The image. This is the part that changes ------------------------------
 
-container_image = "701179923456.dkr.ecr.us-east-2.amazonaws.com/urbaniqa/info:latest"
+container_image = "562974826616.dkr.ecr.us-east-2.amazonaws.com/urbani-prod/info:latest"
 
 # Scopes the execution role to this repository instead of granting pull on
 # every repository in the account. Leave empty only for a public image.
 ecr_repository_arns = [
-  "arn:aws:ecr:us-east-2:701179923456:repository/urbaniqa/info",
+  "arn:aws:ecr:us-east-2:562974826616:repository/urbani-prod/info",
 ]
 
 container_port         = 8080
@@ -36,7 +36,7 @@ host_headers = ["info-prod.urbani.io"]
 # --- Sizing ----------------------------------------------------------------
 #
 # One task, on Fargate Spot at roughly 70% off on-demand. What a reclaim costs
-# QA is a minute or two of 503 for this app while ECS places a replacement;
+# Prod is a minute or two of 503 for this app while ECS places a replacement;
 # set fargate_on_demand_base = 1 to pin the task to on-demand for a test run
 # that must not be interrupted.
 
@@ -54,8 +54,8 @@ cpu_architecture = "ARM64" # the image pipelines build amd64 + arm64 under one t
 # Every line here is a security group rule and a credential grant. An app that
 # names nothing reaches nothing, which is the right starting point.
 
-database_access     = ["primary"]
-enable_cache_access = true # Redis comes from qa/UrbaniApp/Redis; the platform Valkey needs IAM auth this app does not speak
+database_access     = []
+enable_cache_access = false # Redis comes from prod/UrbaniApp/Redis; the platform Valkey needs IAM auth this app does not speak
 enable_kafka_access = false
 
 # --- Secrets -----------------------------------------------------------------
@@ -66,10 +66,10 @@ enable_kafka_access = false
 # its secrets through container_secrets instead.
 #
 # info also fetches some secrets itself at RUNTIME with its TASK role (e.g.
-# SECRET_WALLET_NAME = qa/UrbaniApp/Wallet below), so the task role needs
+# SECRET_WALLET_NAME = prod/UrbaniApp/Wallet below), so the task role needs
 # GetSecretValue on that prefix — without it the app fails with
-# "not authorized to perform: secretsmanager:GetSecretValue on qa/UrbaniApp/Wallet".
-readable_secret_prefixes = ["qa/UrbaniApp/"]
+# "not authorized to perform: secretsmanager:GetSecretValue on prod/UrbaniApp/Wallet".
+readable_secret_prefixes = ["prod/UrbaniApp/"]
 
 # --- Hardening -------------------------------------------------------------
 #
@@ -95,11 +95,11 @@ drop_linux_capabilities  = ["ALL"]
 #
 # Turn it on only if a GitHub Actions workflow should build and deploy this app
 # instead. Then: set enable_github_oidc and github_organization in
-# stacks/20-workload/envs/qa.tfvars, apply the platform, and uncomment below.
+# stacks/20-workload/envs/prod.tfvars, apply the platform, and uncomment below.
 # The app gets a <name>-deploy role a workflow assumes through OIDC — no access
 # key anywhere, which is also the only option, since the workload SCP denies
 # creating one. `make app-output APP=info` then prints the workflow to
-# commit. Create a GitHub environment named "qa" with required reviewers; that
+# commit. Create a GitHub environment named "prod" with required reviewers; that
 # is the manual gate, and the role trusts only jobs running inside it.
 #
 # github_repository = "info"
@@ -107,11 +107,11 @@ drop_linux_capabilities  = ["ALL"]
 # --- Secrets -----------------------------------------------------------------
 #
 # main is built from urbani_app_node, the same codebase family as auth, and
-# reads its configuration from the qa/UrbaniApp/* Secrets Manager groups on
+# reads its configuration from the prod/UrbaniApp/* Secrets Manager groups on
 # boot. The execution role resolves each value by JSON key before the process
 # starts, so a missing/renamed key fails the deployment rather than the first
-# request. The qa/UrbaniApp/* groups are deliberately NOT reachable — they
-# hold non-QA endpoints and credentials.
+# request. The prod/UrbaniApp/* groups are deliberately NOT reachable — they
+# hold non-prod endpoints and credentials.
 #
 # This mirrors stacks/30-app/envs/auth.tfvars. When a group gains a key, add
 # the line here; when a whole group is added, add it to
@@ -141,22 +141,39 @@ container_secrets = {
   STATIC_DB_USER     = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/DBStatic-5HJKek:STATIC_DB_USER::"
 
   # Redis
-  # Redis: removed. The external redis.io secret (qa/UrbaniApp/Redis) was a
+  # Redis: removed. The external redis.io secret (prod/UrbaniApp/Redis) was a
   # temporary cross-account fix and has been deleted. This app does not use a
   # cache here; if one is needed, move to the in-VPC Valkey via
   # enable_cache_access = true (requires the app image to speak ElastiCache IAM
   # auth), as main does.
 
   # Misc
-  AUTH_EXPIRES              = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Misc-q6ETma:AUTH_EXPIRES::"
-  AUTH_SECRET               = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Misc-q6ETma:AUTH_SECRET::"
-  CASH_BASE_URL             = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Misc-q6ETma:CASH_BASE_URL::"
-  LOG_LEVEL                 = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Misc-q6ETma:LOG_LEVEL::"
-  NODE_ENV                  = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Misc-q6ETma:NODE_ENV::"
-  PORT                      = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Misc-q6ETma:PORT::"
-  SENTRY_DSN                = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Misc-q6ETma:SENTRY_DSN::"
-  SENTRY_TRACES_SAMPLE_RATE = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Misc-q6ETma:SENTRY_TRACES_SAMPLE_RATE::"
-  TZ                        = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Misc-q6ETma:TZ::"
+  DEBUG                     = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:DEBUG::"
+  TZ                        = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:TZ::"
+  URBICOINS_MAX             = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:URBICOINS_MAX::"
+  URL_FB                    = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:URL_FB::"
+  WHATSAPP_ATTEMPS          = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:WHATSAPP_ATTEMPS::"
+  WHATSAPP_PHONE            = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:WHATSAPP_PHONE::"
+  COUNT_REPORT              = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:COUNT_REPORT::"
+  DAYSGPS                   = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:DAYSGPS::"
+  DEVICE_STATUS             = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:DEVICE_STATUS::"
+  FINISH_PROMO              = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:FINISH_PROMO::"
+  INEGI_BALANCE             = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:INEGI_BALANCE::"
+  INEGI_LIMIT_BALANCE       = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:INEGI_LIMIT_BALANCE::"
+  INTEGRITY_QR_REQUIRE_UNEXPIRED = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:INTEGRITY_QR_REQUIRE_UNEXPIRED::"
+  LIMIT_TW                  = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:LIMIT_TW::"
+  MAX_BALANCE               = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:MAX_BALANCE::"
+  NODE_ENV                  = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:NODE_ENV::"
+  PIN_ATTEMPTS              = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:PIN_ATTEMPTS::"
+  PROCESS_ACCESS            = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:PROCESS_ACCESS::"
+  PROJECT_TIMEOUT           = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:PROJECT_TIMEOUT::"
+  REDIS_HOST                = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:REDIS_HOST::"
+  SESSION_COUNT             = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:SESSION_COUNT::"
+  TICKETDISCOUNT            = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:TICKETDISCOUNT::"
+  TRAOFFLINE                = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:TRAOFFLINE::"
+  
+  # SENTRY_DSN                = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:SENTRY_DSN::"
+  # SENTRY_TRACES_SAMPLE_RATE = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:SENTRY_TRACES_SAMPLE_RATE::"
 
   # Twilio
   TWILIO_ACCOUNT_SID = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Twilio-DADgk5:TWILIO_ACCOUNT_SID::"
@@ -176,8 +193,8 @@ container_secrets = {
 
   # Firebase: create prod/UrbaniApp/Firebase in account 562974826616, then
   # uncomment with the correct ARN.
-  # FIREBASE_KEYS            = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Firebase-XXXXXX:FIREBASE_KEYS::"
-  # FIREBASE_SERVICE_ACCOUNT = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Firebase-XXXXXX:FIREBASE_SERVICE_ACCOUNT::"
+  FIREBASE_KEYS            = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Firebase-zjsy5G:FIREBASE_KEYS::"
+  FIREBASE_SERVICE_ACCOUNT = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/FIREBASE_SERVICE_ACCOUNT-PjVBnr:FIREBASE_SERVICE_ACCOUNT::"
 
   # Payments
   # CONEKTA_KEY        = "/UrbaniApp/Payments-NgYhP6:CONEKTA_KEY::"
@@ -190,6 +207,8 @@ container_secrets = {
   AES_IV  = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Crypto-av0brU:AES_IV::"
   AES_KEY = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Crypto-av0brU:AES_KEY::"
 
+  AMQP_URL = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3:AMQP_URL::"
+
   # Integrations
   CAMP_RA = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Cash-5fiOd1:CAMP_RA::"
   CAMP_RM = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Cash-5fiOd1:CAMP_RM::"
@@ -201,10 +220,10 @@ container_secrets = {
   CASH_BASE_URL          = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Cash-5fiOd1:CASH_BASE_URL::"
 
   #INCT_TC                = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Integrations-I5VOtC:INCT_TC::"
-  #SMS_PROVIDER           = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Integrations-I5VOtC:SMS_PROVIDER::"
-  #URL_APP_DEV            = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Integrations-I5VOtC:URL_APP_DEV::"
-  #URL_WEBHOOK_EC         = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Integrations-I5VOtC:URL_WEBHOOK_EC::"
-  #WHATSAPP_PHONE         = "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Integrations-I5VOtC:WHATSAPP_PHONE::"
+  #SMS_PROVIDER           = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Integrations-I5VOtC:SMS_PROVIDER::"
+  #URL_APP_DEV            = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Integrations-I5VOtC:URL_APP_DEV::"
+  #URL_WEBHOOK_EC         = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Integrations-I5VOtC:URL_WEBHOOK_EC::"
+  #WHATSAPP_PHONE         = "arn:aws:secretsmanager:us-east-2:701179923456:secret:prod/UrbaniApp/Integrations-I5VOtC:WHATSAPP_PHONE::"
 
   # Flags
   #CAMP_RA        = "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Flags-BUAFHQ:CAMP_RA::"
@@ -226,16 +245,16 @@ container_secrets = {
 
 # The execution role may resolve exactly these ten secrets and nothing else.
 extra_readable_secret_arns = [
-  "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/DB-mE6JZS",
-  "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/StaticDB-zrMMDc",
-  "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Misc-q6ETma",
-  "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Twilio-yh58R1",
-  "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Firebase-FbdLwW",
-  "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Payments-NgYhP6",
-  "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Crypto-vnSAlP",
-  "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Integrations-I5VOtC",
-  "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Flags-BUAFHQ",
-  "arn:aws:secretsmanager:us-east-2:701179923456:secret:qa/UrbaniApp/Wallet-T2pT6C",
+  "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/DB-mE6JZS",
+  "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/StaticDB-zrMMDc",
+  "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3",
+  "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Twilio-yh58R1",
+  "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Firebase-FbdLwW",
+  "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/Payments-NgYhP6",
+  "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Crypto-av0brU",
+  "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Firebase-zjsy5G",
+  "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/UrbaniApp/FIREBASE_SERVICE_ACCOUNT-PjVBnr",
+  "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniApp/Misc-Ipg7u3"
 ]
 
 # --- Application configuration --------------------------------------------
@@ -249,14 +268,13 @@ extra_readable_secret_arns = [
 # predates the automatic detection - connects too, and so the intent survives
 # a future endpoint format change. Neither is a secret.
 container_environment = {
-  REDIS_IAM_AUTH       = "true"
-  REDIS_IAM_CACHE_NAME = "urbaniqa-qa-valkey"
-  SECRET_TWILIO_NAME   = "qa/UrbaniApp/Twilio"
-  SECRET_WALLET_NAME   = "qa/UrbaniApp/Wallet"
-  REDIS_HOST           = "master.urbaniqa-qa-valkey.eaw2ez.use1.cache.amazonaws.com"
+  # REDIS_HOST supplied by container_secrets from prod/urbaniApp/Misc.
+  # REDIS_IAM_AUTH and REDIS_IAM_CACHE_NAME removed: no platform Valkey in prod.
+  SECRET_TWILIO_NAME   = "prod/urbaniApp/Twilio"
+  SECRET_WALLET_NAME   = "prod/urbaniApp/Wallet"
 
   # Inside the VPC through Service Connect. The public
-  # https://recharges-qa.urbani.io, still in qa/UrbaniApp/Integrations, went
+  # https://recharges-prod.urbani.io, still in prod/UrbaniApp/Integrations, went
   # out through the NAT gateway and Cloudflare refused it with a 403.
   URBANI_RECARGAS_BASE_URL = "http://recharges"
 }

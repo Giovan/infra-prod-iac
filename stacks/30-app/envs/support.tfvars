@@ -54,8 +54,8 @@ cpu_architecture = "ARM64" # the image pipelines build amd64 + arm64 under one t
 # Every line here is a security group rule and a credential grant. An app that
 # names nothing reaches nothing, which is the right starting point.
 
-database_access     = ["primary"]
-enable_cache_access = true # Redis comes from qa/UrbaniApp/Redis via container_secrets; enabling this injects REDIS_* env vars that collide with those secrets (mirrors auth.tfvars)
+database_access     = []
+enable_cache_access = false # Redis comes from qa/UrbaniApp/Redis via container_secrets; enabling this injects REDIS_* env vars that collide with those secrets (mirrors auth.tfvars)
 enable_kafka_access = false
 
 # --- Secrets -----------------------------------------------------------------
@@ -277,11 +277,10 @@ extra_readable_secret_arns = [
 
 container_environment = {
   CORS_ALLOWED_ORIGINS = "https://qa-support-crm.urbani.io,"
-  REDIS_IAM_AUTH       = "true"
-  REDIS_IAM_CACHE_NAME = "urbaniqa-qa-valkey"
-  SECRET_TWILIO_NAME   = "qa/UrbaniApp/Twilio"
-  SECRET_WALLET_NAME   = "qa/UrbaniApp/Wallet"
-  REDIS_HOST           = "master.urbaniqa-qa-valkey.eaw2ez.use1.cache.amazonaws.com"
+  # REDIS_HOST supplied by container_secrets from prod/urbaniApp/Misc.
+  # REDIS_IAM_AUTH and REDIS_IAM_CACHE_NAME removed: no platform Valkey in prod.
+  SECRET_TWILIO_NAME   = "prod/urbaniApp/Twilio"
+  SECRET_WALLET_NAME   = "prod/urbaniApp/Wallet"
 
   # Inside the VPC through Service Connect. The public
   # https://recharges-qa.urbani.io, still in qa/UrbaniApp/Integrations, went

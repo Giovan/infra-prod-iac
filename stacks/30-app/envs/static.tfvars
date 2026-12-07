@@ -58,8 +58,8 @@ cpu_architecture = "ARM64" # the image pipelines build amd64 + arm64 under one t
 # Every line here is a security group rule and a credential grant. An app that
 # names nothing reaches nothing, which is the right starting point.
 
-database_access     = ["primary"]
-enable_cache_access = true # Redis comes from qa/UrbaniApp/Redis; the platform Valkey needs IAM auth this app does not speak
+database_access     = []
+enable_cache_access = false # Redis comes from qa/UrbaniApp/Redis; the platform Valkey needs IAM auth this app does not speak
 enable_kafka_access = false
 
 # --- Secrets -----------------------------------------------------------------

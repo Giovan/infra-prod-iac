@@ -54,6 +54,15 @@ Then in the QA task definition:
     "valueFrom": "arn:aws:secretsmanager:us-east-1:ACCOUNT:secret:dev/UrbaniApp/FIREBASE_SERVICE_ACCOUNT" }
 ]
 
+aws secretsmanager create-secret --name prod/urbaniAppMain/Firebase --secret-string '{
+        "FIREBASE_KEYS": "prod",
+}'
+{
+    "ARN": "arn:aws:secretsmanager:us-east-2:562974826616:secret:prod/urbaniAppMain/Firebase-75roNy",
+    "Name": "prod/urbaniAppMain/Firebase",
+    "VersionId": "25801621-5e17-4f8a-8ea2-43c1af23379f"
+}
+
 # then from the management account: stacks/40-organization-guardrails
 
 Before you apply — in this order

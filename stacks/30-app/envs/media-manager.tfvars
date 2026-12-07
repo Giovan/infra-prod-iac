@@ -55,8 +55,8 @@ cpu_architecture = "ARM64" # the image pipelines build amd64 + arm64 under one t
 # Every line here is a security group rule and a credential grant. An app that
 # names nothing reaches nothing, which is the right starting point.
 
-database_access     = ["primary"]
-enable_cache_access = true # Redis comes from qa/UrbaniApp/Redis; the platform Valkey needs IAM auth this app does not speak
+database_access     = []
+enable_cache_access = false # Redis comes from qa/UrbaniApp/Redis; the platform Valkey needs IAM auth this app does not speak
 enable_kafka_access = false
 
 # --- Secrets -----------------------------------------------------------------
@@ -205,9 +205,8 @@ drop_linux_capabilities  = ["ALL"]
 # same form the platform's own service receives them. These are the extras.
 
 container_environment = {
-  REDIS_HOST           = "master.urbaniqa-qa-valkey.eaw2ez.use1.cache.amazonaws.com"
-  REDIS_IAM_AUTH       = "true"
-  REDIS_IAM_CACHE_NAME = "urbaniqa-qa-valkey"
+  # REDIS_HOST supplied by container_secrets from prod/urbaniApp/Misc.
+  # REDIS_IAM_AUTH and REDIS_IAM_CACHE_NAME removed: no platform Valkey in prod.
 
   # RDS runs with rds.force_ssl = 1. Unset, TypeORM uses TLS only when
   # NODE_ENV is "production" and Prisma takes PRISMA_DATABASE_URL as-is, so

@@ -54,8 +54,8 @@ cpu_architecture = "ARM64" # the image pipelines build amd64 + arm64 under one t
 # Every line here is a security group rule and a credential grant. An app that
 # names nothing reaches nothing, which is the right starting point.
 
-database_access     = ["primary"]
-enable_cache_access = true
+database_access     = []
+enable_cache_access = false
 enable_kafka_access = false
 
 # --- Secrets -----------------------------------------------------------------
@@ -248,9 +248,9 @@ drop_linux_capabilities  = ["ALL"]
 # fail at the point they are first exercised rather than at boot.
 
 container_environment = {
-  SECRET_TWILIO_NAME = "qa/UrbaniApp/Twilio"
-  SECRET_WALLET_NAME = "qa/UrbaniApp/Wallet"
-  REDIS_HOST         = "master.urbaniqa-qa-valkey.eaw2ez.use1.cache.amazonaws.com"
+  SECRET_TWILIO_NAME = "prod/urbaniApp/Twilio"
+  SECRET_WALLET_NAME = "prod/urbaniApp/Wallet"
+  # REDIS_HOST supplied by container_secrets from prod/urbaniApp/Misc.
 
   # Inside the VPC through Service Connect. The public
   # https://recharges-qa.urbani.io, still in qa/UrbaniApp/Integrations, went
